@@ -17,7 +17,7 @@
     <label class="speed-mode"><input id="autoGroundSpeed" type="checkbox" checked> 対地速度に試算最高速を自動入力する</label>
   </div>
   <a class="primary-link" href="#tireSettings">タイヤの設定へ</a>
-</section><section class="panel" aria-labelledby="tireSettings"><h2 id="tireSettings" tabindex="-1">タイヤ・温度・内圧</h2><details><summary>気象からタイヤ設定候補を試算</summary><p>基準条件の設定で得られる取り外し後の推定温度・内圧を、今の気温・気圧でも再現する候補です。前後それぞれの加熱・冷却条件を使います。</p><div id="tireReferenceFields"></div><p id="tireCandidate"></p><button id="applyTireCandidate" type="button">候補をタイヤ入力欄に反映</button><p>候補は比較用の計算値です。実車の指定条件と実測値を優先してください。</p></details><fieldset class="tire-common"><legend>前後の共通設定</legend><div id="tires"></div></fieldset>
+</section><section class="panel" aria-labelledby="tireSettings"><h2 id="tireSettings" tabindex="-1">タイヤ・温度・内圧</h2><details><summary>気象からタイヤ設定候補を試算</summary><p>基準条件の設定で得られる取り外し後の推定温度・内圧を、今の気温・気圧でも再現する候補です。フロントとリアに共通の加熱時間・待ち時間を使います。</p><div id="tireReferenceFields"></div><p id="tireCandidate"></p><button id="applyTireCandidate" type="button">候補をタイヤ入力欄に反映</button><p>候補は比較用の計算値です。実車の指定条件と実測値を優先してください。</p></details><fieldset class="tire-common"><legend>前後の共通設定</legend><div id="tires"></div></fieldset>
 <p>前後別の加熱・冷却欄は空欄なら共通設定を使います。加熱前の温度が空欄なら外気温を使います。実測値を入力すると、その時点の計算値を置き換えます。</p>
 <div class="tire-columns">
   <fieldset><legend>フロント</legend><div id="frontTireDetails"></div></fieldset>
@@ -100,48 +100,35 @@
   <p id="simulationNotes">試算では気温・気圧を空気抵抗と出力に、CdAを空気抵抗に、車重と出力を加速に、グリップを主に旋回・減速に反映します。出力感度とグリップは入力した仮定です。</p>
 </section>
 <section class="panel" aria-labelledby="scenarioTitle"><h2 id="scenarioTitle">ラップタイム試算</h2><div id="lap"></div><div id="delta"></div><p>自己ベスト 60.672秒</p><label>目標ラップ（秒）<input id="targetLap" type="number" step="0.001" min="0.001" value="59.950"></label><p>この欄ではセクター短縮量とタイヤ補正を試せます。</p><p>各セクターで何秒短縮できそうかを入力すると、試算ラップが更新されます。マイナスを入れるとタイム悪化も試せます。</p><div id="sectors"></div><details><summary>タイヤ温度・内圧の補正設定</summary><p>前後の推定値の平均を使います。基準から1℃または1kPa上がると何秒変わるかを入力してください。マイナスで短縮、プラスで悪化します。初期値の0では補正しません。</p><button type="button" onclick="setTireReference()">現在の推定値を基準にする</button><div id="tireModel"></div></details><p id="tireEffect"></p><table><thead><tr><th>区間</th><th>前回</th><th>補正前の試算</th><th>目標配分</th></tr></thead><tbody id="sectorTable"></tbody></table></section><section class="panel"><h2>車両・タイヤの計算結果</h2><p>ラップタイム試算にはセクター短縮量と、設定したタイヤ補正が反映されます。タイヤの補正は入力した感度による仮定です。</p><div class="grid" id="metrics"></div></section><div class="panel"><h2>走行履歴</h2><label>走行日時（日本時間）<input id="runDate" type="datetime-local"></label><label>実測ラップ（秒）<input id="actual" type="number" step="0.001" placeholder="60.000"></label><label for="runNotes">セッティングメモ（任意）</label><textarea id="runNotes" rows="2" placeholder="アライメント、減衰、タイヤ銘柄など"></textarea><button class="primary" onclick="save()">条件と実測を保存</button><button onclick="exportCSV()">CSV出力</button><button onclick="clearHistory()">履歴削除</button><div id="history"></div></div><p>気象取得：Open-Meteo（筑波サーキット付近、概略座標36.15,139.92）。予報は路面実測ではありません。履歴は端末内に保存されます。</p><script>
-function tireFields(side, warmer, pressure, initial) {
+function tireFields(warmer, pressure, initial) {
   return [
     [warmer,'ウォーマー設定温度 ℃',initial,0.1],
-    ['initial'+side+'Temp','加熱前のタイヤ温度 ℃','',0.1],
-    ['heat'+side,'加熱時間 分','',0.1],
-    ['heatTau'+side,'加熱の時定数 分','',0.1],
-    [pressure,'取り外し時のゲージ内圧 kPa',140,0.1],
-    ['measured'+side+'Temp','取り外し時の実測温度 ℃','',0.1],
-    ['wait'+side,'取り外してから走行まで 分','',0.1],
-    ['tau'+side,'冷却の時定数 分','',0.1],
-    ['run'+side+'Temp','走行前の実測温度 ℃','',0.1],
-    ['run'+side+'Pressure','走行前の実測内圧 kPa','',0.1]
+    [pressure,'取り外し時のゲージ内圧 kPa',140,0.1]
   ];
 }
 
-const specs={weatherFields:[['air','外気温 ℃',4,0.1],['p','現地気圧 hPa',1028,0.1],['rh','湿度 %',80,1],['wind','風速 m/s',0,0.1],['dir','風向 °',0,1]],performanceFields:[['powerSensitivity','空気密度に対する出力感度',0.3,0.05],['grip','タイヤグリップ（基準比） %',100,1]],car:[['power','出力 PS',375,1],['mass','総走行重量 kg',1300,1],['torque','最大トルク Nm',488,1],['boost','ゲージ過給圧 bar（仮定）',1.6,0.1],['speed','対地速度 km/h（空力計算用）',181.513,0.001],['cda','CdA m²（仮定）',0.75,0.01],['cla','ウイング |CL|A m²（仮定）',0.4,0.01],['headwind','向かい風成分 m/s（手動）',0,0.1]],tires:[['heat','加熱時間 分',120,0.1],['heatTau','加熱の時定数 分（仮定）',20,0.1],['wait','取り外してから走行まで 分',6,0.1],['tau','冷却の時定数 分（仮定）',15,0.1]],
-frontTireDetails:tireFields('Front','f','fp',60),rearTireDetails:tireFields('Rear','r','rp',70),
+const specs={weatherFields:[['air','外気温 ℃',4,0.1],['p','現地気圧 hPa',1028,0.1],['rh','湿度 %',80,1],['wind','風速 m/s',0,0.1],['dir','風向 °',0,1]],performanceFields:[['powerSensitivity','空気密度に対する出力感度',0.3,0.05],['grip','タイヤグリップ（基準比） %',100,1]],car:[['power','出力 PS',375,1],['mass','総走行重量 kg',1300,1],['torque','最大トルク Nm',488,1],['boost','ゲージ過給圧 bar（仮定）',1.6,0.1],['speed','対地速度 km/h（空力計算用）',181.513,0.001],['cda','CdA m²（仮定）',0.75,0.01],['cla','ウイング |CL|A m²（仮定）',0.4,0.01],['headwind','向かい風成分 m/s（手動）',0,0.1]],tires:[['heat','加熱時間 分',120,0.1],['wait','取り外してから走行まで 分',6,0.1]],
+frontTireDetails:tireFields('f','fp',60),rearTireDetails:tireFields('r','rp',70),
 tireReferenceFields:[['baselineAir','基準の気温 ℃',16,0.1],['baselinePressure','基準の現地気圧 hPa（仮定）',1028,0.1],['baselineFront','基準の前ウォーマー ℃',60,0.1],['baselineRear','基準の後ウォーマー ℃',70,0.1],['baselineFrontPressure','基準の前内圧 kPa',140,0.1],['baselineRearPressure','基準の後内圧 kPa',140,0.1]],gripTemperatureFields:[['gripTempLoss','基準温度から1℃外れた場合の低下（ポイント）',0,0.01],['gripPressureLoss','基準内圧から1 kPa外れた場合の低下（ポイント）',0,0.01]],tireModel:[['refTemp','基準平均温度 ℃',50,0.1],['refPressure','基準平均内圧 kPa',134,0.1],['tempRate','温度感度 秒/℃',0,0.001],['pressureRate','内圧感度 秒/kPa',0,0.001]],sectors:[['s1','SEC1 短縮 秒',0.281,0.001],['s2','SEC2 短縮 秒',0.342,0.001],['s3','SEC3 短縮 秒',0.428,0.001]]};const $=id=>document.getElementById(id),v=id=>Number($(id).value);for(const [group,fields] of Object.entries(specs)){for(const [id,name,val,step] of fields){let l=document.createElement('label');l.textContent=name;let i=document.createElement('input');Object.assign(i,{id,type:'number',value:val,step});i.addEventListener('input',update);l.append(i);$(group).append(l)}}
-function tireInput(id, fallback) {
-  const value=$(id).valueAsNumber;
-  return Number.isFinite(value)?value:fallback;
+const tireHeatingTimeConstant=20;
+const tireCoolingTimeConstant=15;
+function tireThermalFactors() {
+  return {
+    heating:1-Math.exp(-Math.max(0,v('heat'))/tireHeatingTimeConstant),
+    cooling:Math.exp(-Math.max(0,v('wait'))/tireCoolingTimeConstant)
+  };
 }
-function tireThermalInputs(side, air) {
-  const heat=Math.max(0,tireInput('heat'+side,v('heat')));
-  const heatTau=Math.max(.1,tireInput('heatTau'+side,v('heatTau')));
-  const wait=Math.max(0,tireInput('wait'+side,v('wait')));
-  const tau=Math.max(.1,tireInput('tau'+side,v('tau')));
-  return {initial:tireInput('initial'+side+'Temp',air),
-    heating:1-Math.exp(-heat/heatTau),cooling:Math.exp(-wait/tau)};
-}
-function estimateTire(side, warmer, pressure, air, ambientPressure) {
-  const {initial,heating,cooling}=tireThermalInputs(side,air);
-  const calculatedRemoval=initial+(v(warmer)-initial)*heating;
-  const removal=tireInput('measured'+side+'Temp',calculatedRemoval);
-  const running=tireInput('run'+side+'Temp',air+(removal-air)*cooling);
-  const calculatedPressure=(v(pressure)+ambientPressure)*(running+273.15)/(removal+273.15)-ambientPressure;
-  return {removal,running,pressure:tireInput('run'+side+'Pressure',calculatedPressure)};
+function estimateTire(warmer, pressure, air, ambientPressure, factors) {
+  const removal=air+(v(warmer)-air)*factors.heating;
+  const running=air+(removal-air)*factors.cooling;
+  const runningPressure=(v(pressure)+ambientPressure)*(running+273.15)/(removal+273.15)-ambientPressure;
+  return {removal,running,pressure:runningPressure};
 }
 
 function calc(){const T=v('air')+273.15,P=v('p')*100,e=611.2*Math.exp(17.67*v('air')/(v('air')+243.5))*v('rh')/100,rho=(P-e)/(287.05*T)+e/(461.5*T),q=.5*rho*Math.max(0,v('speed')/3.6+v('headwind'))**2;const air=v('air');
-const front=estimateTire('Front','f','fp',air,P/1000);
-const rear=estimateTire('Rear','r','rp',air,P/1000);
+const factors=tireThermalFactors();
+const front=estimateTire('f','fp',air,P/1000,factors);
+const rear=estimateTire('r','rp',air,P/1000,factors);
 const {removal:warmF,running:f,pressure:fp}=front;
 const {removal:warmR,running:r,pressure:rp}=rear;
 const times=[24.931-v('s1'),25.092-v('s2'),10.978-v('s3')];
@@ -784,20 +771,18 @@ function tireCandidateValues() {
   const [air,pressure,baseAir,basePressure,front,rear,frontPressure,rearPressure]=ids.map(id=>$(id).valueAsNumber);
   if (![air,pressure,baseAir,basePressure,front,rear,frontPressure,rearPressure].every(Number.isFinite) ||
       pressure<=0 || basePressure<=0 || Math.min(air,baseAir,front,rear)<=-273.15) return null;
-  const measured=['Front','Rear'].some(side=>['measured'+side+'Temp','run'+side+'Temp','run'+side+'Pressure'].some(id=>$(id).value!==''));
-  if (measured) return null;
-  const calculate=(side,warm,gauge)=>{
-    const {initial,heating,cooling}=tireThermalInputs(side,air);
-    if (heating<=0||cooling<=0) return [NaN,NaN];
+  const {heating,cooling}=tireThermalFactors();
+  if (heating<=0||cooling<=0) return null;
+  const calculate=(warm,gauge)=>{
     const baseRemoval=baseAir+(warm-baseAir)*heating;
     const end=baseAir+(baseRemoval-baseAir)*cooling;
     const modeledRemoval=air+(end-air)/cooling;
-    const modeledWarm=initial+(modeledRemoval-initial)/heating;
+    const modeledWarm=air+(modeledRemoval-air)/heating;
     const endAbsolute=(gauge+basePressure/10)*(end+273.15)/(baseRemoval+273.15);
     const result=(endAbsolute-basePressure/10+pressure/10)*(modeledRemoval+273.15)/(end+273.15)-pressure/10;
     return [modeledWarm,result];
   };
-  const [f,fp]=calculate('Front',front,frontPressure), [r,rp]=calculate('Rear',rear,rearPressure);
+  const [f,fp]=calculate(front,frontPressure), [r,rp]=calculate(rear,rearPressure);
   return [f,r,fp,rp].every(Number.isFinite) && f>-273.15 && r>-273.15 && fp>=0 && rp>=0 ? {f,r,fp,rp} : null;
 }
 function updateTireCandidate() {
@@ -805,7 +790,7 @@ function updateTireCandidate() {
   $('applyTireCandidate').disabled=!candidate;
   $('tireCandidate').textContent=candidate?
     '前 '+candidate.f.toFixed(1)+' ℃ / '+candidate.fp.toFixed(1)+' kPa　後 '+candidate.r.toFixed(1)+' ℃ / '+candidate.rp.toFixed(1)+' kPa':
-    '候補を計算するには前後の加熱時間を0分より大きくし、実測による上書き欄を空欄にしてください。';
+    '候補を計算するには気象・タイヤの基準値と、0分より大きい加熱時間を入力してください。';
 }
 function targetSplit(index) {
   const target=v('targetLap');
@@ -816,6 +801,22 @@ function targetSplit(index) {
 }
 const setupFields = Object.values(specs).flat();
 const historyGroups = {weatherFields:'気象条件', car:'車両・空力', performanceFields:'出力・タイヤグリップの仮定', tires:'タイヤ共通設定', frontTireDetails:'フロントのタイヤ設定', rearTireDetails:'リアのタイヤ設定', tireModel:'タイヤ補正設定', gripTemperatureFields:'温度・内圧によるグリップ補正', tireReferenceFields:'気象に対するタイヤ設定の基準', sectors:'セクター別短縮シナリオ'};
+const legacyTireFields=[
+  ['heatTau','共通の加熱時定数（分）'],['tau','共通の冷却時定数（分）'],
+  ...['Front','Rear'].flatMap(side=>{
+    const axle=side==='Front'?'前':'後';
+    return [
+      ['initial'+side+'Temp',axle+' 加熱前温度（℃）'],
+      ['heat'+side,axle+' 加熱時間（分）'],
+      ['heatTau'+side,axle+' 加熱時定数（分）'],
+      ['measured'+side+'Temp',axle+' 取り外し時実測温度（℃）'],
+      ['wait'+side,axle+' 走行までの待ち時間（分）'],
+      ['tau'+side,axle+' 冷却時定数（分）'],
+      ['run'+side+'Temp',axle+' 走行前実測温度（℃）'],
+      ['run'+side+'Pressure',axle+' 走行前実測内圧（kPa）']
+    ];
+  })
+];
 let records = [];
 try {
   const saved = JSON.parse(localStorage.getItem('smgolf') || '[]');
@@ -923,6 +924,16 @@ function show(openIndex = null, editIndex = null, status = '') {
         historyElement(list, 'dd', row[id] ?? '未記録');
       }
     }
+    const legacy=legacyTireFields.filter(([id])=>row[id]!=null && row[id]!=='');
+    if (legacy.length) {
+      const previous=historyElement(entry,'details');
+      historyElement(previous,'summary','以前のタイヤ設定（参照のみ）');
+      const list=historyElement(previous,'dl');
+      for (const [id,label] of legacy) {
+        historyElement(list,'dt',label);
+        historyElement(list,'dd',row[id]);
+      }
+    }
   }
 }
 
@@ -967,7 +978,8 @@ function csvValue(value) {
 
 function exportCSV() {
   if (!records.length) return alert('履歴がありません');
-  const keys = ['date', 'actual', 'lap', ...setupFields.map(([id]) => id), 'runDate', 'notes', 'tireEffect', 'targetLap'];
+  const legacyKeys=legacyTireFields.map(([id])=>id).filter(id=>records.some(row=>row[id]!=null && row[id]!==''));
+  const keys = ['date', 'actual', 'lap', ...setupFields.map(([id]) => id), 'runDate', 'notes', 'tireEffect', 'targetLap', ...legacyKeys];
   const csv = [keys.join(','), ...records.map(row => keys.map(key => csvValue(row[key])).join(','))].join('\r\n');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob(['\uFEFF', csv], {type:'text/csv;charset=utf-8'}));
