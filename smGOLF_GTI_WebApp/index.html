@@ -1,8 +1,126 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>smGOLF TC2000</title><style> *{box-sizing:border-box}body{margin:auto;max-width:850px;background:#101114;color:#fafafa;font:15px system-ui;padding:18px}h1{font-size:27px;margin:6px 0}h2{font-size:17px}small,p{color:#b9bbc0;line-height:1.6}.panel{background:#202124;border:1px solid #3c3d42;border-radius:14px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#17181b;padding:12px;border-radius:9px}.metric strong{display:block;font-size:25px;color:#ff334b;margin-top:5px}label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}input,button,select{font:inherit;color:inherit;background:#101114;border:1px solid #777980;border-radius:7px;padding:10px}input[type=number]{width:105px}button{cursor:pointer;background:#303136;margin:3px}button.primary{background:#d71932;color:#ffffff;font-weight:bold}#lap{font-size:48px;font-weight:800;color:#ff334b}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #3c3d42;text-align:right}td:first-child,th:first-child{text-align:left} .warn{color:#ff334b} .hero{position:relative;overflow:hidden;border-radius:14px;border:1px solid #444;margin-bottom:14px;background:#101114}.hero img{display:block;width:100%;height:auto}.hero-copy{padding:15px 17px;border-top:4px solid #e21d38;background:linear-gradient(115deg,#202124,#101114)}.hero-copy small{letter-spacing:1px}.hero-copy h1{font-style:italic;letter-spacing:-.7px}.hero-copy b{color:#ff334b}.hero-copy .spec{color:#e5e5e7;font-size:12px;letter-spacing:.4px}button.primary{background:#d71932;color:white} @media(max-width:480px){body{padding:10px}.panel{padding:12px}h1{font-size:25px}} </style></head><body><header class="hero"><img src="golf.jpg" alt="筑波を走行する白いGolf GTI Clubsport、ゼッケン13"><div class="hero-copy"><small>SMGOLF / TIME ATTACK ENGINEERING</small><h1>TC2000 <b>SIMULATOR</b></h1><div class="spec">GOLF 7 GTI CLUBSPORT · 375 PS · 1,300 KG</div><small>ADVAN A050 A1 / NO. 13</small></div></header><div class="panel"><button onclick="preset(12)">12/12 08:00</button><button onclick="preset(13)">12/13 08:00</button><button class="primary" onclick="weather()">最新気象取得</button><p id="status">気象初期値は前回の試算用仮定です。</p><label>予報日時（日本時間）<input id="date" type="datetime-local" value="2026-12-13T08:00"></label><div id="weatherFields"></div></div><div class="panel"><small>LAP TIME SCENARIO / 仮定による試算</small><div id="lap"></div><div id="delta"></div><p>自己ベスト 60.672秒 / 目標 59.950秒</p><div class="grid" id="metrics"></div></div><div class="panel"><h2>車両・空力</h2><div id="car"></div></div><div class="panel"><h2>タイヤ・温度・内圧</h2><div id="tires"></div><p class="warn">温度・内圧は理想気体と簡易冷却モデルによる比較値。安全な設定値を示すものではありません。メーカー指定条件を優先してください。</p></div><div class="panel"><h2>セクター別短縮シナリオ</h2><div id="sectors"></div><table><thead><tr><th>区間</th><th>前回</th><th>試算</th><th>目標</th></tr></thead><tbody id="sectorTable"></tbody></table><p>短縮量は手動仮定です。気象や馬力から自動的にラップタイムを予測するものではありません。</p></div><div class="panel"><h2>走行履歴</h2><label>実測ラップ（秒）<input id="actual" type="number" step="0.001" placeholder="60.000"></label><button class="primary" onclick="save()">条件と実測を保存</button><button onclick="exportCSV()">CSV出力</button><button onclick="clearHistory()">履歴削除</button><div id="history"></div></div><p>気象取得：Open-Meteo（筑波サーキット付近、概略座標36.15,139.92）。予報は路面実測ではありません。履歴は端末内に保存されます。</p><script>
-const specs={weatherFields:[['air','外気温 ℃',4,0.1],['p','現地気圧 hPa',1028,0.1],['rh','湿度 %',80,1],['wind','風速 m/s',0,0.1],['dir','風向 °',0,1]],car:[['power','出力 PS',375,1],['mass','総走行重量 kg',1300,1],['torque','最大トルク Nm',488,1],['boost','ゲージ過給圧 bar（仮定）',1.6,0.1],['speed','対地速度 km/h',181.513,0.001],['cda','CdA m²（仮定）',0.75,0.01],['cla','ウイング |CL|A m²（仮定）',0.4,0.01],['headwind','向かい風成分 m/s（手動）',0,0.1]],tires:[['f','前ウォーマー ℃',70,1],['r','後ウォーマー ℃',75,1],['heat','加熱時間 分（記録のみ）',120,1],['wait','取り外し後 分',6,1],['tau','熱時定数 分（仮定）',15,1],['fp','前取り外し時内圧 kPa（仮定）',150,1],['rp','後取り外し時内圧 kPa（仮定）',150,1]],sectors:[['s1','SEC1 短縮 秒',0.281,0.001],['s2','SEC2 短縮 秒',0.342,0.001],['s3','SEC3 短縮 秒',0.428,0.001]]};const $=id=>document.getElementById(id),v=id=>Number($(id).value);for(const [group,fields] of Object.entries(specs)){for(const [id,name,val,step] of fields){let l=document.createElement('label');l.textContent=name;let i=document.createElement('input');Object.assign(i,{id,type:'number',value:val,step});i.addEventListener('input',update);l.append(i);$(group).append(l)}}
-function calc(){const T=v('air')+273.15,P=v('p')*100,e=611.2*Math.exp(17.67*v('air')/(v('air')+243.5))*v('rh')/100,rho=(P-e)/(287.05*T)+e/(461.5*T),q=.5*rho*Math.max(0,v('speed')/3.6+v('headwind'))**2;const cool=x=>v('air')+(v(x)-v('air'))*Math.exp(-Math.max(0,v('wait'))/Math.max(.1,v('tau')));const pressure=(p,t,end)=>(v(p)+P/1000)*(end+273.15)/(v(t)+273.15)-P/1000;let f=cool('f'),r=cool('r'),times=[24.931-v('s1'),25.092-v('s2'),10.978-v('s3')];return {rho,q,f,r,fp:pressure('fp','f',f),rp:pressure('rp','r',r),times,lap:times.reduce((a,b)=>a+b,0)}}
-function update(){let c=calc();$('lap').textContent=c.lap.toFixed(3)+' s';$('delta').textContent='自己ベスト比 '+(c.lap-60.672).toFixed(3)+' 秒';$('metrics').innerHTML=[['空気密度',c.rho.toFixed(3)+' kg/m³'],['出力重量比',(v('mass')/v('power')).toFixed(3)+' kg/PS'],['前推定温度',c.f.toFixed(1)+' ℃'],['後推定温度',c.r.toFixed(1)+' ℃'],['前推定内圧',c.fp.toFixed(1)+' kPa'],['後推定内圧',c.rp.toFixed(1)+' kPa'],['過給圧力比',(1+v('boost')*1000/v('p')).toFixed(3)],['空気抵抗',(c.q*v('cda')).toFixed(0)+' N'],['ウイング荷重',(c.q*v('cla')/9.80665).toFixed(1)+' kgf'],['動圧',c.q.toFixed(0)+' Pa']].map(([k,x])=>`<div class="metric"><small>${k}</small><strong>${x}</strong></div>`).join('');$('sectorTable').innerHTML=c.times.map((t,i)=>`<tr><td>SEC ${i+1}</td><td>${[24.931,25.092,10.978][i].toFixed(3)}</td><td>${t.toFixed(3)}</td><td>${[24.650,24.750,10.550][i].toFixed(3)}</td></tr>`).join('')}
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>smGOLF TC2000</title><style> *{box-sizing:border-box}body{margin:auto;max-width:850px;background:#101114;color:#fafafa;font:15px system-ui;padding:18px}h1{font-size:27px;margin:6px 0}h2{font-size:17px}small,p{color:#b9bbc0;line-height:1.6}.panel{background:#202124;border:1px solid #3c3d42;border-radius:14px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#17181b;padding:12px;border-radius:9px}.metric strong{display:block;font-size:25px;color:#ff334b;margin-top:5px}label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}input,button,select{font:inherit;color:inherit;background:#101114;border:1px solid #777980;border-radius:7px;padding:10px}input[type=number]{width:105px}button{cursor:pointer;background:#303136;margin:3px}button.primary{background:#d71932;color:#ffffff;font-weight:bold}#lap{font-size:48px;font-weight:800;color:#ff334b}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #3c3d42;text-align:right}td:first-child,th:first-child{text-align:left} .warn{color:#ff334b} .hero{position:relative;overflow:hidden;border-radius:14px;border:1px solid #444;margin-bottom:14px;background:#101114}.hero img{display:block;width:100%;height:auto}.hero-copy{padding:15px 17px;border-top:4px solid #e21d38;background:linear-gradient(115deg,#202124,#101114)}.hero-copy small{letter-spacing:1px}.hero-copy h1{font-style:italic;letter-spacing:-.7px}.hero-copy b{color:#ff334b}.hero-copy .spec{color:#e5e5e7;font-size:12px;letter-spacing:.4px}button.primary{background:#d71932;color:white} @media(max-width:480px){body{padding:10px}.panel{padding:12px}h1{font-size:25px}} .history-entry{margin:12px 0;padding:10px;background:#17181b;border-radius:8px}.history-entry summary{cursor:pointer}.history-entry dt,.history-entry dd{overflow-wrap:anywhere}.history-entry dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px}.history-entry dd{margin:0;text-align:right}#runNotes{width:100%;font:inherit;color:inherit;background:#101114;border:1px solid #777980;border-radius:7px;padding:8px}</style></head><body><header class="hero"><img src="golf.jpg" alt="筑波を走行する白いGolf GTI Clubsport、ゼッケン13"><div class="hero-copy"><small>SMGOLF / TIME ATTACK ENGINEERING</small><h1>TC2000 <b>SIMULATOR</b></h1><div class="spec">GOLF 7 GTI CLUBSPORT · 375 PS · 1,300 KG</div><small>ADVAN A050 A1 / NO. 13</small></div></header><section class="panel" aria-labelledby="scenarioTitle"><h2 id="scenarioTitle">ラップタイム試算</h2><div id="lap"></div><div id="delta"></div><p>自己ベスト 60.672秒 / 目標 59.950秒</p><p>各セクターで何秒短縮できそうかを入力すると、試算ラップが更新されます。マイナスを入れるとタイム悪化も試せます。</p><div id="sectors"></div><details><summary>タイヤ温度・内圧の補正設定</summary><p>前後の推定値の平均を使います。基準から1℃または1kPa上がると何秒変わるかを入力してください。マイナスで短縮、プラスで悪化します。初期値の0では補正しません。</p><button type="button" onclick="setTireReference()">現在の推定値を基準にする</button><div id="tireModel"></div></details><p id="tireEffect"></p><table><thead><tr><th>区間</th><th>前回</th><th>補正前の試算</th><th>目標</th></tr></thead><tbody id="sectorTable"></tbody></table></section><div class="panel"><button onclick="preset(12)">12/12 08:00</button><button onclick="preset(13)">12/13 08:00</button><button class="primary" onclick="weather()">最新気象取得</button><p id="status">気象初期値は前回の試算用仮定です。</p><label>予報日時（日本時間）<input id="date" type="datetime-local" value="2026-12-13T08:00"></label><div id="weatherFields"></div></div><section class="panel"><h2>車両・タイヤの計算結果</h2><p>ラップタイム試算にはセクター短縮量と、設定したタイヤ補正が反映されます。タイヤの補正は入力した感度による仮定です。</p><div class="grid" id="metrics"></div></section><div class="panel"><h2>車両・空力</h2><div id="car"></div></div><div class="panel"><h2>タイヤ・温度・内圧</h2><div id="tires"></div><p class="warn">温度・内圧は理想気体と簡易冷却モデルによる比較値。安全な設定値を示すものではありません。メーカー指定条件を優先してください。</p></div><div class="panel"><h2>走行履歴</h2><label>走行日時（日本時間）<input id="runDate" type="datetime-local"></label><label>実測ラップ（秒）<input id="actual" type="number" step="0.001" placeholder="60.000"></label><label for="runNotes">セッティングメモ（任意）</label><textarea id="runNotes" rows="2" placeholder="アライメント、減衰、タイヤ銘柄など"></textarea><button class="primary" onclick="save()">条件と実測を保存</button><button onclick="exportCSV()">CSV出力</button><button onclick="clearHistory()">履歴削除</button><div id="history"></div></div><p>気象取得：Open-Meteo（筑波サーキット付近、概略座標36.15,139.92）。予報は路面実測ではありません。履歴は端末内に保存されます。</p><script>
+const specs={weatherFields:[['air','外気温 ℃',4,0.1],['p','現地気圧 hPa',1028,0.1],['rh','湿度 %',80,1],['wind','風速 m/s',0,0.1],['dir','風向 °',0,1]],car:[['power','出力 PS',375,1],['mass','総走行重量 kg',1300,1],['torque','最大トルク Nm',488,1],['boost','ゲージ過給圧 bar（仮定）',1.6,0.1],['speed','対地速度 km/h',181.513,0.001],['cda','CdA m²（仮定）',0.75,0.01],['cla','ウイング |CL|A m²（仮定）',0.4,0.01],['headwind','向かい風成分 m/s（手動）',0,0.1]],tires:[['f','前ウォーマー ℃',70,1],['r','後ウォーマー ℃',75,1],['heat','加熱時間 分（記録のみ）',120,1],['wait','取り外し後 分',6,1],['tau','熱時定数 分（仮定）',15,1],['fp','前取り外し時内圧 kPa（仮定）',150,1],['rp','後取り外し時内圧 kPa（仮定）',150,1]],tireModel:[['refTemp','基準平均温度 ℃',50,0.1],['refPressure','基準平均内圧 kPa',134,0.1],['tempRate','温度感度 秒/℃',0,0.001],['pressureRate','内圧感度 秒/kPa',0,0.001]],sectors:[['s1','SEC1 短縮 秒',0.281,0.001],['s2','SEC2 短縮 秒',0.342,0.001],['s3','SEC3 短縮 秒',0.428,0.001]]};const $=id=>document.getElementById(id),v=id=>Number($(id).value);for(const [group,fields] of Object.entries(specs)){for(const [id,name,val,step] of fields){let l=document.createElement('label');l.textContent=name;let i=document.createElement('input');Object.assign(i,{id,type:'number',value:val,step});i.addEventListener('input',update);l.append(i);$(group).append(l)}}
+function calc(){const T=v('air')+273.15,P=v('p')*100,e=611.2*Math.exp(17.67*v('air')/(v('air')+243.5))*v('rh')/100,rho=(P-e)/(287.05*T)+e/(461.5*T),q=.5*rho*Math.max(0,v('speed')/3.6+v('headwind'))**2;const cool=x=>v('air')+(v(x)-v('air'))*Math.exp(-Math.max(0,v('wait'))/Math.max(.1,v('tau')));const pressure=(p,t,end)=>(v(p)+P/1000)*(end+273.15)/(v(t)+273.15)-P/1000;let f=cool('f'),r=cool('r'),times=[24.931-v('s1'),25.092-v('s2'),10.978-v('s3')];const fp=pressure('fp','f',f),rp=pressure('rp','r',r);
+const avgTemp=(f+r)/2,avgPressure=(fp+rp)/2;
+const tempEffect=(avgTemp-v('refTemp'))*v('tempRate');
+const pressureEffect=(avgPressure-v('refPressure'))*v('pressureRate');
+const baseLap=times.reduce((a,b)=>a+b,0);
+return {rho,q,f,r,fp,rp,times,avgTemp,avgPressure,tempEffect,pressureEffect,baseLap,lap:baseLap+tempEffect+pressureEffect}}
+function describeGap(lap, reference, label) {
+  const gap = Math.round((lap - reference) * 1000) / 1000;
+  if (gap === 0) return label + 'と同タイム';
+  return label + 'より ' + Math.abs(gap).toFixed(3) + ' 秒' + (gap < 0 ? '速い' : '遅い');
+}
+function signedSeconds(value) {
+  const rounded = Math.round(value * 1000) / 1000;
+  return (rounded > 0 ? '+' : '') + rounded.toFixed(3) + ' 秒';
+}
+function setTireReference() {
+  const {avgTemp, avgPressure} = calc();
+  $('refTemp').value = avgTemp.toFixed(3);
+  $('refPressure').value = avgPressure.toFixed(3);
+  update();
+}
+function update(){let c=calc();
+$('tireEffect').textContent='補正前 '+c.baseLap.toFixed(3)+' 秒 / '+'温度補正 '+signedSeconds(c.tempEffect)+' / '+'内圧補正 '+signedSeconds(c.pressureEffect);
+$('lap').textContent=c.lap.toFixed(3)+' s';$('delta').textContent=describeGap(c.lap,60.672,'自己ベスト')+' / '+describeGap(c.lap,59.950,'目標');$('metrics').innerHTML=[['空気密度',c.rho.toFixed(3)+' kg/m³'],['出力重量比',(v('mass')/v('power')).toFixed(3)+' kg/PS'],['前推定温度',c.f.toFixed(1)+' ℃'],['後推定温度',c.r.toFixed(1)+' ℃'],['前推定内圧',c.fp.toFixed(1)+' kPa'],['後推定内圧',c.rp.toFixed(1)+' kPa'],['過給圧力比',(1+v('boost')*1000/v('p')).toFixed(3)],['空気抵抗',(c.q*v('cda')).toFixed(0)+' N'],['ウイング荷重',(c.q*v('cla')/9.80665).toFixed(1)+' kgf'],['動圧',c.q.toFixed(0)+' Pa']].map(([k,x])=>`<div class="metric"><small>${k}</small><strong>${x}</strong></div>`).join('');$('sectorTable').innerHTML=c.times.map((t,i)=>`<tr><td>SEC ${i+1}</td><td>${[24.931,25.092,10.978][i].toFixed(3)}</td><td>${t.toFixed(3)}</td><td>${[24.650,24.750,10.550][i].toFixed(3)}</td></tr>`).join('')}
 function preset(d){$('date').value=`2026-12-${d}T08:00`;$('air').value=d===12?8:4;$('p').value=d===12?1025:1028;$('rh').value=d===12?90:80;$('status').textContent='試算用仮定値（実測・最新予報ではありません）';update()}
 async function weather(){try{$('status').textContent='取得中…';let d=$('date').value.slice(0,10),url='https://api.open-meteo.com/v1/forecast?latitude=36.15&longitude=139.92&hourly=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=Asia%2FTokyo&start_date='+d+'&end_date='+d;let res=await fetch(url);if(!res.ok)throw Error('予報期間外または通信エラー');let j=await res.json(),h=j.hourly,i=h.time.indexOf($('date').value.slice(0,13)+':00');if(i<0)throw Error('指定時刻なし');for(let [k,x] of Object.entries({air:'temperature_2m',p:'surface_pressure',rh:'relative_humidity_2m',wind:'wind_speed_10m',dir:'wind_direction_10m'})){if(h[x][i]==null)throw Error('欠測');$(k).value=h[x][i]}$('status').textContent='Open-Meteo予報取得：'+new Date().toLocaleString('ja-JP');update()}catch(e){$('status').textContent='取得できません：'+e.message+'。手動入力を使用してください。'}}
-let records=[];try{records=JSON.parse(localStorage.getItem('smgolf')||'[]')}catch{}function show(){ $('history').textContent=records.map(r=>r.date+' / 実測 '+r.actual+' 秒 / 試算 '+r.lap.toFixed(3)+' 秒').join('\n');$('history').style.whiteSpace='pre-wrap'}function save(){if(!$('actual').value||v('actual')<=0)return alert('実測タイムを入力してください');let row={date:$('date').value,actual:v('actual'),lap:calc().lap};Object.values(specs).flat().forEach(([id])=>row[id]=v(id));records.push(row);try{localStorage.setItem('smgolf',JSON.stringify(records))}catch{alert('端末への保存ができません。CSVで保存してください')}show()}function clearHistory(){if(confirm('履歴を削除しますか？')){records=[];try{localStorage.removeItem('smgolf')}catch{}show()}}function exportCSV(){if(!records.length)return alert('履歴がありません');let keys=Object.keys(records[0]),csv=[keys.join(','),...records.map(r=>keys.map(k=>r[k]).join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='smgolf-history.csv';a.click()}update();show();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const setupFields = Object.values(specs).flat();
+const historyGroups = {weatherFields:'気象条件', car:'車両・空力', tires:'タイヤ・温度・内圧', tireModel:'タイヤ補正設定', sectors:'セクター別短縮シナリオ'};
+let records = [];
+try {
+  const saved = JSON.parse(localStorage.getItem('smgolf') || '[]');
+  if (Array.isArray(saved)) records = saved.filter(row => row && typeof row === 'object');
+} catch {}
+
+function historyElement(parent, tag, value) {
+  const child = document.createElement(tag);
+  if (value !== undefined) child.textContent = value;
+  parent.append(child);
+  return child;
+}
+
+function show() {
+  const history = $('history');
+  history.replaceChildren();
+  if (!records.length) historyElement(history, 'p', '保存された走行履歴はありません。');
+  for (const row of [...records].reverse()) {
+    const entry = historyElement(history, 'details');
+    entry.className = 'history-entry';
+    const date = row.runDate ? row.runDate.replace('T', ' ') : '走行日時未記録';
+    const actual = Number.isFinite(row.actual) ? row.actual.toFixed(3) + ' 秒' : '未記録';
+    historyElement(entry, 'summary', date + ' / 実測 ' + actual);
+    if (row.date) historyElement(entry, 'p', '予報の指定日時 ' + row.date.replace('T', ' '));
+    if (Number.isFinite(row.lap)) historyElement(entry, 'p', '試算 ' + row.lap.toFixed(3) + ' 秒');
+    if (Number.isFinite(row.tireEffect)) historyElement(entry, 'p', 'タイヤ補正 ' + signedSeconds(row.tireEffect));
+    if (row.notes) {
+      const notes = historyElement(entry, 'p', row.notes);
+      notes.style.whiteSpace = 'pre-wrap';
+    }
+    for (const [group, fields] of Object.entries(specs)) {
+      historyElement(entry, 'h3', historyGroups[group]);
+      const list = historyElement(entry, 'dl');
+      for (const [id, label] of fields) {
+        historyElement(list, 'dt', label);
+        historyElement(list, 'dd', row[id] ?? '未記録');
+      }
+    }
+  }
+}
+
+function save() {
+  if (!Number.isFinite(v('actual')) || v('actual') <= 0) return alert('実測タイムを入力してください');
+  const scenario = calc();
+  const row = {
+    date: $('date').value,
+    runDate: $('runDate').value,
+    actual: v('actual'),
+    lap: scenario.lap,
+    tireEffect: scenario.tempEffect + scenario.pressureEffect,
+    notes: $('runNotes').value.trim()
+  };
+  for (const [id] of setupFields) row[id] = $(id).value === '' ? null : v(id);
+  records.push(row);
+  try {
+    localStorage.setItem('smgolf', JSON.stringify(records));
+  } catch {
+    alert('端末への保存ができません。CSVで保存してください');
+  }
+  show();
+}
+
+function clearHistory() {
+  if (!confirm('履歴を削除しますか？')) return;
+  try {
+    localStorage.removeItem('smgolf');
+  } catch {
+    return alert('履歴を削除できませんでした');
+  }
+  records = [];
+  show();
+}
+
+function csvValue(value) {
+  let text = String(value ?? '');
+  if (typeof value === 'string' && /^[\s]*[=+@-]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+
+function exportCSV() {
+  if (!records.length) return alert('履歴がありません');
+  const keys = ['date', 'actual', 'lap', ...setupFields.map(([id]) => id), 'runDate', 'notes', 'tireEffect'];
+  const csv = [keys.join(','), ...records.map(row => keys.map(key => csvValue(row[key])).join(','))].join('\r\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['\uFEFF', csv], {type:'text/csv;charset=utf-8'}));
+  link.download = 'smgolf-history.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+const jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+$('runDate').value = jst.toISOString().slice(0, 16);
+update();
+show();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script></body></html>
