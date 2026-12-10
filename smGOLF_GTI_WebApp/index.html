@@ -152,6 +152,10 @@
     <button type="button" onclick="exportCSV()">CSV出力</button>
     <button type="button" onclick="clearHistory()">履歴削除</button>
     <div id="history"></div>
+    <details id="archivedActualSection" hidden>
+      <summary>履歴から外した記録</summary>
+      <div id="archivedActualRuns"></div>
+    </details>
   </section>
 </div>
 <script>
@@ -216,6 +220,7 @@ const inputs=readCircuitInputs(c);
 const trial=validCircuitInputs(inputs)?runCircuit(inputs):null;
 const estimate=trial?Math.max(...trial.map(sample=>sample.estimate)):null;
 updateSetupLap(trial);
+syncActualVehicleDefaults();
 updateWeatherOnlyDelta(inputs,trial);
 const useEstimate=$('autoGroundSpeed').checked;
 const mode=$('groundSpeedMode');
@@ -939,10 +944,14 @@ const legacyTireFields=[
     ];
   })
 ];
-let records = [];
+let records=[],archivedActualRuns=[];
 try {
-  const saved = JSON.parse(localStorage.getItem('smgolf') || '[]');
-  if (Array.isArray(saved)) records = saved.filter(row => row && typeof row === 'object');
+  const saved=JSON.parse(localStorage.getItem('smgolf')||'[]');
+  if(Array.isArray(saved)) {
+    const valid=saved.filter(row=>row&&typeof row==='object');
+    records=valid.filter(row=>!row.archivedAt);
+    archivedActualRuns=valid.filter(row=>row.archivedAt);
+  }
 } catch {}
 
 const appViews={weatherTab:'weatherView',vehicleTab:'vehicleView',tireTab:'tireView',simulationTab:'simulationView',simulationHistoryTab:'simulationHistoryView',actualHistoryTab:'actualHistoryView'};
@@ -1044,6 +1053,7 @@ const actualSetupGroups=Object.fromEntries(
     specs[group].map(([key,label])=>[key,key==='speed'?'計測速度 km/h':label,'number'])
   ])
 );
+actualSetupGroups.weatherFields.push(['sourceNote','出典・仮置き値','text']);
 actualSetupGroups.car.push(['rearWing','リアGTウイング（有無・仕様）','text']);
 actualSetupGroups.tires.push(['tireBrand','タイヤ銘柄','text'],['tireCondition','タイヤ状態','text']);
 
@@ -1180,21 +1190,78 @@ function refreshActualRunOptions() {
   $('recallActualRun').disabled=selector.value==='';
 }
 
+function storeActualRuns(updated, archived=archivedActualRuns) {
+  try {
+    localStorage.setItem('smgolf',JSON.stringify([...updated,...archived]));
+  } catch {
+    return false;
+  }
+  records=updated;
+  archivedActualRuns=archived;
+  return true;
+}
+
+function archiveActualRun(index) {
+  const row=records[index];
+  const archived=[...archivedActualRuns,{...row,archivedAt:new Date().toISOString()}];
+  if (!storeActualRuns(records.filter((_,position)=>position!==index),archived)) {
+    show(index,null,'端末に保存できなかったため、履歴は変更していません。');
+    return;
+  }
+  refreshCalibration();
+  update();
+  show(null,null,'実測走行を履歴から外しました。「履歴から外した記録」から復元できます。');
+}
+
+function renderArchivedActualRuns() {
+  const container=$('archivedActualRuns');
+  container.replaceChildren();
+  $('archivedActualSection').hidden=!archivedActualRuns.length;
+  archivedActualRuns.forEach((row,index)=>{
+    const entry=historyElement(container,'div');
+    historyElement(entry,'p',actualRunLabel(row));
+    const restore=historyElement(entry,'button','復元');
+    restore.type='button';
+    restore.addEventListener('click',()=>{
+      const {archivedAt,...restored}=row;
+      if(!storeActualRuns([...records,restored],archivedActualRuns.filter((_,position)=>position!==index))) {
+        show(null,null,'端末に保存できませんでした。');
+        return;
+      }
+      refreshCalibration();
+      update();
+      show(records.length-1,null,'実測走行を復元しました。');
+    });
+  });
+}
+
+let newActualVehicleInputs;
+const editedActualVehicleKeys=new Set();
+function syncActualVehicleDefaults() {
+  if (!newActualVehicleInputs) return;
+  for (const [key] of specs.car) {
+    if (key==='speed'||editedActualVehicleKeys.has(key)) continue;
+    newActualVehicleInputs.get(key).value=$(key).value;
+  }
+}
+
 function initActualRunForm(defaultDate) {
   const form=$('actualRunForm');
   const inputs=actualFields($('actualRunFields'),{runDate:defaultDate});
+  newActualVehicleInputs=inputs;
+  for(const [key] of specs.car) {
+    if(key!=='speed') inputs.get(key).addEventListener('input',()=>editedActualVehicleKeys.add(key));
+  }
+  syncActualVehicleDefaults();
   form.addEventListener('submit',event=>{
     event.preventDefault();
     const row=readActualFields(inputs);
     if(!Number.isFinite(row.actual)||row.actual<=0) return;
     const updated=[...records,row];
-    try {
-      localStorage.setItem('smgolf',JSON.stringify(updated));
-    } catch {
+    if(!storeActualRuns(updated)) {
       $('actualSaveStatus').textContent='端末に保存できませんでした。入力内容を保持しています。';
       return;
     }
-    records=updated;
     refreshCalibration();
     update();
     inputs.get('actual').value='';
@@ -1221,13 +1288,10 @@ function editHistoryEntry(entry, row, index) {
     event.preventDefault();
     const edited=readActualFields(inputs,row);
     const updated = records.map((record, position) => position === index ? edited : record);
-    try {
-      localStorage.setItem('smgolf', JSON.stringify(updated));
-    } catch {
+    if(!storeActualRuns(updated)) {
       feedback.textContent = '端末に保存できませんでした。入力内容を保持しています。';
       return;
     }
-    records = updated;
     refreshCalibration();
     update();
     show(index, null, '走行履歴を更新しました。');
@@ -1239,6 +1303,7 @@ function show(openIndex = null, editIndex = null, status = '') {
   const history = $('history');
   history.replaceChildren();
   refreshActualRunOptions();
+  renderArchivedActualRuns();
   if (!records.length) historyElement(history, 'p', '保存された走行履歴はありません。');
   if (status) historyElement(history, 'p', status).setAttribute('role', 'status');
   for (let index = records.length - 1; index >= 0; index--) {
@@ -1254,6 +1319,9 @@ function show(openIndex = null, editIndex = null, status = '') {
     const edit = historyElement(entry, 'button', '編集');
     edit.type = 'button';
     edit.addEventListener('click', () => show(index, index));
+    const remove=historyElement(entry,'button','履歴から外す');
+    remove.type='button';
+    remove.addEventListener('click',()=>archiveActualRun(index));
     const useConditions=historyElement(entry,'button','この条件でシミュレーション');
     useConditions.type='button';
     useConditions.addEventListener('click',()=>{
@@ -1306,6 +1374,7 @@ function clearHistory() {
     return alert('履歴を削除できませんでした');
   }
   records = [];
+  archivedActualRuns=[];
   refreshCalibration();
   update();
   show();
@@ -1321,7 +1390,7 @@ function exportCSV() {
   if (!records.length) return alert('履歴がありません');
   const legacyKeys=legacyTireFields.map(([id])=>id).filter(id=>records.some(row=>row[id]!=null && row[id]!==''));
   const keys = ['date','actual',...actualSplitFields.map(([id])=>id),'lap',...setupFields.map(([id])=>id),
-    'tireBrand','tireCondition','rearWing','runDate','notes','tireEffect','targetLap',...legacyKeys];
+    'tireBrand','tireCondition','rearWing','sourceNote','runDate','notes','tireEffect','targetLap',...legacyKeys];
   const csv = [keys.join(','), ...records.map(row => keys.map(key => csvValue(row[key])).join(','))].join('\r\n');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob(['\uFEFF', csv], {type:'text/csv;charset=utf-8'}));
