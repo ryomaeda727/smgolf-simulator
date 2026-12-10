@@ -115,7 +115,7 @@
   <p id="optimizerSensitivity"></p>
   <p>今の車両・気象・加熱時間・走行までの待ち時間を固定し、入力した範囲でタイヤ設定を比較します。</p>
   <form id="optimizerForm" class="vehicle-inputs">
-    <label>目標タイム（秒・任意） <input id="optimizerGoal" type="text" inputmode="decimal" placeholder="例：60、1:00"></label>
+    <label>目標タイム（秒・任意） <input id="optimizerGoal" type="text" inputmode="decimal" value="60.000" placeholder="例：60、1:00"></label>
     <label>ウォーマー温度の変更幅 ±℃ <input id="optimizerTempRange" type="number" min="0" step="0.1" value="5"></label>
     <label>取り外し時内圧の変更幅 ±kPa <input id="optimizerPressureRange" type="number" min="0" step="0.1" value="10"></label>
   </form>
@@ -135,7 +135,17 @@
       </table>
     </div>
     <p id="optimizerGrip"></p>
-    <button type="button" id="applyOptimizer" class="primary">候補をタイヤ設定に反映</button>
+    <button type="button" id="applyOptimizer" class="primary">温度・内圧の候補を反映</button>
+    <section id="tireGripScenario" class="panel" aria-labelledby="tireGripScenarioTitle" hidden>
+      <h3 id="tireGripScenarioTitle">タイヤだけで目標に届く条件</h3>
+      <p>上の温度・内圧候補に加え、銘柄や摩耗状態などによる追加グリップを仮定します。車両と気象の条件は同じです。</p>
+      <div class="grid optimizer-metrics">
+        <div class="metric"><small>タイヤの基礎グリップ（必要値）</small><strong id="requiredBaseGrip"></strong><span id="extraBaseGrip"></span></div>
+        <div class="metric"><small>追加グリップを含む試算</small><strong id="gripScenarioLap"></strong><span id="gripScenarioSplits"></span></div>
+      </div>
+      <button type="button" id="applyGripScenario" class="primary">追加グリップの仮定も反映</button>
+      <p>必要なグリップを示すモデル上の条件です。銘柄交換や新品投入でこの差が得られるかは、実測での確認が必要です。</p>
+    </section>
     <p>この比較モデルでは基準温度・内圧への近さからグリップを推定します。実車で安全に使える設定やタイムを保証するものではありません。</p>
   </div>
 </section>
@@ -184,11 +194,13 @@ function setTireReference() {
   $('refPressure').value = avgPressure.toFixed(3);
   update();
 }
-function estimatedGrip(c) {
+function tireGripLoss(c) {
   const temperatureDifference=Math.abs(c.avgTemp-v('refTemp'));
   const pressureDifference=Math.abs(c.avgPressure-v('refPressure'));
-  const loss=temperatureDifference*Math.max(0,v('gripTempLoss'))+pressureDifference*Math.max(0,v('gripPressureLoss'));
-  return Math.max(0.1,v('grip')-loss);
+  return temperatureDifference*Math.max(0,v('gripTempLoss'))+pressureDifference*Math.max(0,v('gripPressureLoss'));
+}
+function estimatedGrip(c) {
+  return Math.max(0.1,v('grip')-tireGripLoss(c));
 }
 function update(){
 let c=calc();
@@ -983,6 +995,27 @@ function optimizerModels(inputs, state, temperatureWidth, pressureWidth, goal) {
   }
   return {fastestLap,currentLap,candidate,lap:peakRun(candidate.grip),achievable:true};
 }
+function updateGripScenario(inputs, candidate, neededGrip) {
+  gripScenarioSetup=null;
+  $('tireGripScenario').hidden=neededGrip==null;
+  if (neededGrip==null) return;
+  const settings=Object.fromEntries(['f','r','fp','rp'].map(id=>[id,Number(candidate[id].toFixed(3))]));
+  const factors=tireThermalFactors(), ambient=inputs.pressure/10;
+  const front=coefficientsForTire(settings.f,inputs.air,ambient,factors);
+  const rear=coefficientsForTire(settings.r,inputs.air,ambient,factors);
+  const loss=tireGripLoss({avgTemp:(front.running+rear.running)/2,
+    avgPressure:(front.slope*settings.fp+front.offset+rear.slope*settings.rp+rear.offset)/2});
+  const requiredGrip=Math.ceil((neededGrip+loss)*100)/100;
+  const profile=runCircuit({...inputs,grip:requiredGrip-loss});
+  const lap=profile.at(-1).elapsed;
+  const ends=sectorEnds.map(t=>profile.find(sample=>sample.t===t).elapsed);
+  $('requiredBaseGrip').textContent=requiredGrip.toFixed(2)+'%';
+  $('extraBaseGrip').textContent='現在のタイヤから '+numberWithSign(requiredGrip-v('grip'),2)+' ポイント';
+  $('gripScenarioLap').textContent=lap.toFixed(3)+' 秒';
+  $('gripScenarioSplits').textContent=ends.map((time,index)=>
+    'SEC'+(index+1)+' '+(time-(ends[index-1]??0)).toFixed(3)+'秒').join(' ／ ');
+  gripScenarioSetup={...settings,grip:requiredGrip};
+}
 function updateOptimizer() {
   if ($('tireOptimizer').hidden) return;
   const inputs=readCircuitInputs(calc());
@@ -997,6 +1030,7 @@ function updateOptimizer() {
     '目標は60秒や1:00のように入力してください。':
     '気象・車両・タイヤと、0以上の探索幅を入力してください。';
   $('optimizerNeededGrip').textContent='';
+  updateGripScenario(null,null,null);
   if(!valid) {
     optimizedTireSetup=null;
     return;
@@ -1022,6 +1056,7 @@ function updateOptimizer() {
         (result.neededGrip-candidate.grip).toFixed(1)+' ポイント上）です。指定した温度・内圧の範囲で得られる値を超えています。';
   }
   $('optimizerGrip').textContent='候補の推定グリップ：基準比 '+candidate.grip.toFixed(2)+'%';
+  updateGripScenario(inputs,candidate,result.neededGrip);
   const table=$('optimizerSettings');
   table.replaceChildren();
   for (const [label,front,rear,unit] of [
@@ -1036,7 +1071,7 @@ function updateOptimizer() {
     historyElement(row,'td',rear.toFixed(3)+' '+unit);
   }
 }
-let optimizedTireSetup=null;
+let optimizedTireSetup=null,gripScenarioSetup=null;
 
 function historyElement(parent, tag, value) {
   const child = document.createElement(tag);
@@ -1246,13 +1281,16 @@ for (const id of ['simulationTab','optimizerTab']) $(id).addEventListener('keydo
   $(optimizer?'optimizerTab':'simulationTab').focus();
   setView(optimizer);
 });
-$('applyOptimizer').addEventListener('click',()=>{
-  if(!optimizedTireSetup) return;
-  for (const id of ['f','r','fp','rp']) $(id).value=optimizedTireSetup[id].toFixed(3);
+function applyOptimizerSetup(settings) {
+  if (!settings) return;
+  for (const id of ['f','r','fp','rp']) $(id).value=settings[id].toFixed(3);
+  if (settings.grip!==undefined) $('grip').value=settings.grip.toFixed(2);
   $('comparisonRun').value='simulation';
   setView(false);
   window.location.hash='tireSettings';
-});
+}
+$('applyOptimizer').addEventListener('click',()=>applyOptimizerSetup(optimizedTireSetup));
+$('applyGripScenario').addEventListener('click',()=>applyOptimizerSetup(gripScenarioSetup));
 window.addEventListener('resize',()=>circuitResults());
 update();
 show();
