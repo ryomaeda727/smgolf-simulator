@@ -7,6 +7,9 @@
 </nav><div id="weatherView" role="tabpanel" aria-labelledby="weatherTab"><section id="weatherSetup" class="panel" aria-labelledby="weatherTitle">
   <h2 id="weatherTitle" tabindex="-1">気象条件</h2>
   <p id="status" role="status">筑波サーキット付近の現在気象を取得中…</p>
+  <div class="setup-lap"><div><small>現在の設定での試算タイム</small><strong id="weatherLapPreview">—</strong></div><span id="weatherLapGap"></span></div>
+  <p id="weatherOnlyDelta"></p>
+  <p>気温・現地気圧をラップ試算に使います。湿度・風速・風向は気象欄に表示します。</p>
   <div id="weatherFields" class="vehicle-inputs"></div>
   <button type="button" onclick="weather('current')">現在気象を更新</button>
   <details>
@@ -182,7 +185,9 @@ function estimateTire(warmer, pressure, air, ambientPressure, factors) {
   return {removal,running,pressure:runningPressure};
 }
 
-function calc(){const T=v('air')+273.15,P=v('p')*100,e=611.2*Math.exp(17.67*v('air')/(v('air')+243.5))*v('rh')/100,rho=(P-e)/(287.05*T)+e/(461.5*T),q=.5*rho*Math.max(0,v('speed')/3.6+v('headwind'))**2;const air=v('air');
+function calc(air = v('air'), pressure = v('p')) {
+const T=air+273.15,P=pressure*100,e=611.2*Math.exp(17.67*air/(air+243.5))*v('rh')/100;
+const rho=(P-e)/(287.05*T)+e/(461.5*T),q=.5*rho*Math.max(0,v('speed')/3.6+v('headwind'))**2;
 const factors=tireThermalFactors();
 const front=estimateTire('f','fp',air,P/1000,factors);
 const rear=estimateTire('r','rp',air,P/1000,factors);
@@ -214,6 +219,7 @@ const inputs=readCircuitInputs(c);
 const trial=validCircuitInputs(inputs)?runCircuit(inputs):null;
 const estimate=trial?Math.max(...trial.map(sample=>sample.estimate)):null;
 updateSetupLap(trial);
+updateWeatherOnlyDelta(inputs,trial);
 const useEstimate=$('autoGroundSpeed').checked;
 const mode=$('groundSpeedMode');
 mode.textContent=useEstimate?'対地速度：自動計算':'対地速度：手入力';
@@ -746,13 +752,27 @@ function updateSetupLap(profile) {
   const lap=profile?.at(-1).elapsed;
   const base=sectorEnds.at(-1);
   const difference=lap===undefined?null:lap-base;
-  for (const key of ['vehicle','tire']) {
+  for (const key of ['weather','vehicle','tire']) {
     $(key+'LapPreview').textContent=lap===undefined?'—':lap.toFixed(3)+' 秒';
     const gap=$(key+'LapGap');
     gap.textContent=difference===null?'気象・車両・タイヤの入力値を確認してください。':
       '基準 '+base.toFixed(3)+' 秒との差 '+numberWithSign(difference,3)+' 秒';
     gap.dataset.trend=difference===null?'even':difference<-.0005?'ahead':difference>.0005?'behind':'even';
   }
+}
+
+function updateWeatherOnlyDelta(inputs, trial) {
+  const field=$('weatherOnlyDelta');
+  if (!trial) {
+    field.textContent='気温・現地気圧を入力すると、基準気象との差を表示します。';
+    return;
+  }
+  const {air,pressure}=circuitBaseline;
+  const referenceTires=calc(air,pressure);
+  const reference=runCircuit({...inputs,air,pressure,grip:estimatedGrip(referenceTires)});
+  const difference=trial.at(-1).elapsed-reference.at(-1).elapsed;
+  field.textContent='気温・気圧だけの差 '+numberWithSign(difference,3)+' 秒'
+    +'（基準気象 '+air+' ℃・'+pressure.toLocaleString('ja-JP')+' hPa、車両・タイヤ設定は同じ）';
 }
 
 function circuitResults(value, tires = calc(), trial) {
