@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>smGOLF TC2000</title><style> *{box-sizing:border-box}body{margin:auto;max-width:850px;background:#101114;color:#fafafa;font:15px system-ui;padding:18px}h1{font-size:27px;margin:6px 0}h2{font-size:17px}small,p{color:#b9bbc0;line-height:1.6}.panel{background:#202124;border:1px solid #3c3d42;border-radius:14px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#17181b;padding:12px;border-radius:9px}.metric strong{display:block;font-size:25px;color:#ff334b;margin-top:5px}label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}input,button,select{font:inherit;color:inherit;background:#101114;border:1px solid #777980;border-radius:7px;padding:10px}input[type=number]{width:105px}button{cursor:pointer;background:#303136;margin:3px}button.primary{background:#d71932;color:#ffffff;font-weight:bold}#lap{font-size:48px;font-weight:800;color:#ff334b}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #3c3d42;text-align:right}td:first-child,th:first-child{text-align:left} .warn{color:#ff334b} .hero{position:relative;overflow:hidden;border-radius:14px;border:1px solid #444;margin-bottom:14px;background:#101114}.hero img{display:block;width:100%;height:auto}.hero-copy{padding:15px 17px;border-top:4px solid #e21d38;background:linear-gradient(115deg,#202124,#101114)}.hero-copy small{letter-spacing:1px}.hero-copy h1{font-style:italic;letter-spacing:-.7px}.hero-copy b{color:#ff334b}.hero-copy .spec{color:#e5e5e7;font-size:12px;letter-spacing:.4px}button.primary{background:#d71932;color:white} @media(max-width:480px){body{padding:10px}.panel{padding:12px}h1{font-size:25px}} .history-entry{margin:12px 0;padding:10px;background:#17181b;border-radius:8px}.history-entry summary{cursor:pointer}.history-entry dt,.history-entry dd{overflow-wrap:anywhere}.history-entry dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px}.history-entry dd{margin:0;text-align:right}#runNotes,.history-editor textarea{width:100%;font:inherit;color:inherit;background:#101114;border:1px solid #777980;border-radius:7px;padding:8px}.history-editor label{flex-wrap:wrap}.history-editor input{max-width:100%}.history-editor h3{margin-bottom:6px}.history-editor [role="alert"]{color:#ff6678}.distance-control{display:grid}.distance-control input{width:100%;accent-color:#ff5066}.circuit-panel h3{margin-bottom:0}.circuit-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.circuit-inputs label{display:grid;gap:6px;margin:0}.circuit-inputs input[type=number]{width:100%}.circuit-chart{display:block;width:100%;background:#17181b;border-radius:8px}.speed-chart{height:230px}.delta-chart{height:155px}.chart-key{display:flex;flex-wrap:wrap;gap:4px 15px}.chart-key span:last-child{color:#ff8796}.circuit-table{overflow-x:auto;margin-top:14px}.circuit-table table{min-width:540px}.circuit-table th:first-child{text-align:left}#circuitFeedback:empty{display:none}</style></head><body><header class="hero"><img src="golf.jpg" alt="筑波を走行する白いGolf GTI Clubsport、ゼッケン13"><div class="hero-copy"><small>SMGOLF / TIME ATTACK ENGINEERING</small><h1>TC2000 <b>SIMULATOR</b></h1><div class="spec">GOLF 7 GTI CLUBSPORT · 375 PS · 1,300 KG</div><small>ADVAN A050 A1 / NO. 13</small></div></header><section class="panel circuit-panel" aria-labelledby="circuitTitle">
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>smGOLF TC2000</title><style> *{box-sizing:border-box}body{margin:auto;max-width:850px;background:#101114;color:#fafafa;font:15px system-ui;padding:18px}h1{font-size:27px;margin:6px 0}h2{font-size:17px}small,p{color:#b9bbc0;line-height:1.6}.panel{background:#202124;border:1px solid #3c3d42;border-radius:14px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#17181b;padding:12px;border-radius:9px}.metric strong{display:block;font-size:25px;color:#ff334b;margin-top:5px}label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}input,button,select{font:inherit;color:inherit;background:#101114;border:1px solid #777980;border-radius:7px;padding:10px}input[type=number]{width:105px}button{cursor:pointer;background:#303136;margin:3px}button.primary{background:#d71932;color:#ffffff;font-weight:bold}#lap{font-size:48px;font-weight:800;color:#ff334b}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #3c3d42;text-align:right}td:first-child,th:first-child{text-align:left} .warn{color:#ff334b} .hero{position:relative;overflow:hidden;border-radius:14px;border:1px solid #444;margin-bottom:14px;background:#101114}.hero img{display:block;width:100%;height:auto}.hero-copy{padding:15px 17px;border-top:4px solid #e21d38;background:linear-gradient(115deg,#202124,#101114)}.hero-copy small{letter-spacing:1px}.hero-copy h1{font-style:italic;letter-spacing:-.7px}.hero-copy b{color:#ff334b}.hero-copy .spec{color:#e5e5e7;font-size:12px;letter-spacing:.4px}button.primary{background:#d71932;color:white} @media(max-width:480px){body{padding:10px}.panel{padding:12px}h1{font-size:25px}} .history-entry{margin:12px 0;padding:10px;background:#17181b;border-radius:8px}.history-entry summary{cursor:pointer}.history-entry dt,.history-entry dd{overflow-wrap:anywhere}.history-entry dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px}.history-entry dd{margin:0;text-align:right}#runNotes,.history-editor textarea{width:100%;font:inherit;color:inherit;background:#101114;border:1px solid #777980;border-radius:7px;padding:8px}.history-editor label{flex-wrap:wrap}.history-editor input{max-width:100%}.history-editor h3{margin-bottom:6px}.history-editor [role="alert"]{color:#ff6678}.distance-control{display:grid}.distance-control input{width:100%;accent-color:#ff5066}.circuit-panel h3{margin-bottom:0}.circuit-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.circuit-inputs label{display:grid;gap:6px;margin:0}.circuit-inputs input[type=number]{width:100%}.circuit-chart{display:block;width:100%;background:#17181b;border-radius:8px}.speed-chart{height:230px}.delta-chart{height:155px}.chart-key{display:flex;flex-wrap:wrap;gap:4px 15px}.chart-key span:last-child{color:#ff8796}.circuit-table{overflow-x:auto;margin-top:14px}.circuit-table table{min-width:540px}.circuit-table th:first-child{text-align:left}#circuitFeedback:empty{display:none}.track-stage{position:relative;background:#111923;overflow:hidden;border:1px solid #303b4a;border-radius:12px;margin-top:8px}.track-stage canvas{width:100%;height:clamp(240px,70vw,430px);display:block}.track-legend,.track-controls{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.track-legend span{white-space:nowrap}.track-faster{color:#48f496}.track-slower{color:#ff5368}.track-neutral{color:#abb4c1}.track-controls label{margin:0 auto 0 0}.track-reading{font-variant-numeric:tabular-nums;min-height:1.6em}#trackCar{position:absolute;left:0;top:0;width:19px;height:11px;background:#fff;border:2px solid #162034;border-radius:4px 7px 7px 4px;box-shadow:0 0 0 1px #fff;pointer-events:none}#trackCar::after{content:"";position:absolute;right:2px;top:2px;width:4px;height:3px;border-radius:1px;background:#7290ad}.chart-stage{position:relative}.chart-stage span{position:absolute;top:25px;bottom:29px;width:1px;background:#f1d485;pointer-events:none}</style></head><body><header class="hero"><img src="golf.jpg" alt="筑波を走行する白いGolf GTI Clubsport、ゼッケン13"><div class="hero-copy"><small>SMGOLF / TIME ATTACK ENGINEERING</small><h1>TC2000 <b>SIMULATOR</b></h1><div class="spec">GOLF 7 GTI CLUBSPORT · 375 PS · 1,300 KG</div><small>ADVAN A050 A1 / NO. 13</small></div></header><section class="panel circuit-panel" aria-labelledby="circuitTitle">
   <h2 id="circuitTitle">筑波TC2000｜走行動画ベースの比較</h2>
   <p>基準は2026年12月5日の実測61.001秒、気温16℃、車重1,320 kg。現地気圧1,028 hPaは仮定です。</p>
   <div class="circuit-inputs" id="circuitInputs"></div>
@@ -6,12 +6,26 @@
   <p id="circuitFeedback" role="status"></p>
   <div id="circuitOutput">
     <div class="metric"><small>気温・気圧・車重によるラップ試算</small><strong id="circuitLap"></strong><span id="circuitDifference"></span><p id="circuitGoal"></p></div>
+        <h3>コース図と走行再生</h3>
+    <p class="track-legend"><span class="track-faster">● 速い</span><span class="track-slower">● 遅い</span><span class="track-neutral">● ほぼ同じ</span><span>動画の同じ位置と比較</span></p>
+    <div class="track-stage">
+      <canvas id="trackMap" role="img" aria-label="車載動画を基にした筑波コース2000の概略図。緑は基準より速い区間、赤は基準より遅い区間、灰色はほぼ同じ区間。"></canvas>
+      <span id="trackCar" aria-hidden="true"></span>
+    </div>
+    <div class="track-controls">
+      <button type="button" id="trackPlay" aria-pressed="false">再生</button>
+      <button type="button" id="trackReset">スタートへ</button>
+      <label>再生速度 <select id="playbackRate"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
+    </div>
+    <label class="distance-control">コース上の位置<input id="distanceProbe" type="range" min="0" max="2045" value="0"></label>
+    <p id="pointReading" class="track-reading"></p>
+    <p>コース形状と車の位置は、車載動画のミニマップを基にした概略です。</p>
     <h3>コース上の速度（km/h）</h3>
     <p class="chart-key"><span>灰色の破線：動画の速度</span><span>赤い実線：入力条件での試算</span></p>
-    <canvas id="speedChart" class="circuit-chart speed-chart" role="img" aria-label="コース距離に沿った動画の速度と変更条件の試算速度"></canvas>
-    <label class="distance-control">距離を選んで速度を確認<input id="distanceProbe" type="range" min="0" max="2045" value="0"></label><p id="pointReading"></p><h3>積み上がったタイム差（秒）</h3>
+    <div class="chart-stage"><canvas id="speedChart" class="circuit-chart speed-chart" role="img" aria-label="コース距離に沿った動画の速度と変更条件の試算速度"></canvas><span id="speedCursor" aria-hidden="true"></span></div>
+    <h3>積み上がったタイム差（秒）</h3>
     <p>下がる区間は短縮、上がる区間はタイムロスです。</p>
-    <canvas id="deltaChart" class="circuit-chart delta-chart" role="img" aria-label="コース距離に沿った累積タイム差"></canvas>
+    <div class="chart-stage"><canvas id="deltaChart" class="circuit-chart delta-chart" role="img" aria-label="コース距離に沿った累積タイム差"></canvas><span id="deltaCursor" aria-hidden="true"></span></div>
     <div class="circuit-table" tabindex="0">
       <table aria-label="区間タイム、最高速、各入力単独のタイム差">
         <thead><tr><th scope="col">区間</th><th scope="col">試算タイム</th><th scope="col">実測との差</th><th scope="col">最高速と差<br>km/h</th><th scope="col">気温のみ<br>秒</th><th scope="col">気圧のみ<br>秒</th><th scope="col">車重のみ<br>秒</th></tr></thead>
@@ -88,7 +102,7 @@ function runCircuit(inputs) {
   const referenceRho = circuitBaseline.pressure*100/(287.05*(circuitBaseline.air+273.15));
   const ratio = circuitBaseline.mass/inputs.mass;
   let velocityOffset=0, timeDelta=0;
-  const result=[{...circuitSamples[0], estimate:circuitSamples[0].kph, delta:0}];
+  const result=[{...circuitSamples[0], estimate:circuitSamples[0].kph, delta:0, elapsed:0}];
   for (let i=1;i<circuitSamples.length;i++) {
     const previous=circuitSamples[i-1], sample=circuitSamples[i];
     const dt=sample.t-previous.t;
@@ -106,7 +120,7 @@ function runCircuit(inputs) {
     const baselineAverage=(sample.kph+previous.kph)/2;
     const modeledAverage=(estimate+result.at(-1).estimate)/2;
     timeDelta+=dt*(baselineAverage/modeledAverage-1);
-    result.push({...sample,estimate,delta:timeDelta});
+    result.push({...sample,estimate,delta:timeDelta,elapsed:sample.t+timeDelta});
   }
   return result;
 }
@@ -157,15 +171,194 @@ function drawCircuitChart(canvas, result, deltaChart) {
 }
 
 let currentCircuitProfile = [];
+// Schematic trace of the onboard minimap. Reference frames align its shape
+// with the distance axis derived from the 2026 speed overlay.
+const trackOutline = [
+  [10,31],[13,23],[16,15],[18,11],[21,9.5],[24,10],[25,12],[25,15],
+  [23,20],[21,24],[20.5,29],[20,35],[18,40],[18,43],[20,45],[23,44],
+  [25,42],[26,37],[26,33],[27,30],[30,28],[34,27],[40,27],[45,26],
+  [49,24],[53,20],[56,14],[58,9],[60,6.5],[62,5.5],[64,6.5],[65,9],
+  [64,12],[61,16],[57,21],[51,27],[45,34],[38,40],[32,46],[28,49],
+  [23,51],[16,51],[11,50],[8,47],[7,43],[7,39],[8,35]
+];
+const trackMarkers = [
+  {time:0,index:0},{time:4.9,index:3},{time:7.9,index:5},
+  {time:15.9,index:12},{time:19.9,index:14},{time:23.9,index:17},
+  {time:27.9,index:20},{time:33.9,index:26},{time:37.9,index:29},
+  {time:41.9,index:32},{time:47.9,index:36},{time:50.9,index:38},
+  {time:53.9,index:41},{time:59.9,index:46},{time:61.001,index:47}
+];
+const trackPath = [];
+for (let i=0;i<trackOutline.length;i++) {
+  const count=trackOutline.length;
+  const controls=[-1,0,1,2].map(offset=>trackOutline[(i+offset+count)%count]);
+  for (let step=0;step<4;step++) {
+    const t=step/4;
+    const point=[0,1].map(axis=>{
+      const [a,b,c,d]=controls.map(control=>control[axis]);
+      return .5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t**2+(-a+3*b-3*c+d)*t**3);
+    });
+    trackPath.push(point);
+  }
+}
+trackPath.push(trackPath[0]);
+const pathLengths=[0];
+for (let i=1;i<trackPath.length;i++) {
+  const [x,y]=trackPath[i], [x0,y0]=trackPath[i-1];
+  pathLengths.push(pathLengths[i-1]+Math.hypot(x-x0,y-y0));
+}
+function interpolateSamples(samples, key, value, callback) {
+  const high=Math.max(1,samples.findIndex(sample=>sample[key]>=value-1e-8));
+  const last=samples.length-1;
+  const index=value>=samples[last][key]?last:high;
+  const first=samples[index-1], second=samples[index];
+  const fraction=Math.max(0,Math.min(1,(value-first[key])/(second[key]-first[key])));
+  return callback(first,second,fraction);
+}
+function trackPosition(time) {
+  const length=interpolateSamples(trackMarkers,'time',time,(a,b,t)=>{
+    const from=pathLengths[a.index*4],to=pathLengths[b.index*4];
+    return from+(to-from)*t;
+  });
+  let end=pathLengths.findIndex(value=>value>=length-1e-8);
+  if (end<0) end=pathLengths.length-1;
+  end=Math.max(1,end);
+  const fraction=(length-pathLengths[end-1])/(pathLengths[end]-pathLengths[end-1]);
+  return trackPath[end-1].map((value,axis)=>value+(trackPath[end][axis]-value)*fraction);
+}
+
+let trackGeometry;
+let playbackFrame=0;
+let previousFrameTime=0;
+let playbackTime=0;
+const neutralSpeedDifference=.05;
+function trackColor(speedDifference, maxDifference) {
+  if (Math.abs(speedDifference)<neutralSpeedDifference) return '#717b8a';
+  const strength=.42+.58*Math.sqrt(Math.min(1,Math.abs(speedDifference)/maxDifference));
+  const channels=speedDifference>0?[72,244,150]:[255,83,104];
+  return 'rgba('+channels.join(',')+','+strength+')';
+}
+function drawTrack() {
+  const canvas=$('trackMap');
+  const width=canvas.getBoundingClientRect().width,height=canvas.getBoundingClientRect().height;
+  if (!width||!height||!currentCircuitProfile.length) return;
+  const ratio=window.devicePixelRatio||1;
+  canvas.width=Math.round(width*ratio);
+  canvas.height=Math.round(height*ratio);
+  const scale=Math.min(width/79,height/61);
+  const left=(width-72*scale)/2,top=(height-56*scale)/2;
+  const point=([x,y])=>[left+x*scale,top+y*scale];
+  const ctx=canvas.getContext('2d');
+  ctx.scale(ratio,ratio);
+  ctx.lineJoin='round';
+  ctx.lineCap='round';
+  ctx.lineWidth=Math.max(12,scale*2.6);
+  ctx.strokeStyle='#293442';
+  ctx.beginPath();
+  trackPath.forEach((pair,i)=>ctx[i?'lineTo':'moveTo'](...point(pair)));
+  ctx.stroke();
+
+  const profile=currentCircuitProfile;
+  const maxDifference=Math.max(neutralSpeedDifference,...profile.map(sample=>Math.abs(sample.estimate-sample.kph)));
+  ctx.lineWidth=Math.max(7,scale*1.5);
+  // Sample each reference interval finely to keep the paint on the curved centerline.
+  for(let i=1;i<profile.length;i++) {
+    const a=profile[i-1],b=profile[i];
+    const steps=Math.max(1,Math.ceil((b.t-a.t)*20));
+    for(let step=0;step<steps;step++) {
+      const from=step/steps,to=(step+1)/steps;
+      const difference=(a.estimate-a.kph)*(1-(from+to)/2)+(b.estimate-b.kph)*(from+to)/2;
+      ctx.strokeStyle=trackColor(difference,maxDifference);
+      ctx.beginPath();
+      ctx.moveTo(...point(trackPosition(a.t+(b.t-a.t)*from)));
+      ctx.lineTo(...point(trackPosition(a.t+(b.t-a.t)*to)));
+      ctx.stroke();
+    }
+  }
+
+  const labels=[
+    [25,7,'第1コーナー'],[13,56,'スタート／ゴール'],[30,44,'第1ヘアピン'],
+    [53,3,'第2ヘアピン'],[53,34,'バックストレート'],[40,52,'最終コーナー']
+  ];
+  ctx.font=(width<450?'10px':'12px')+' system-ui';
+  ctx.textAlign='center';
+  ctx.fillStyle='#d9e4ef';
+  labels.forEach(([x,y,label])=>ctx.fillText(label,...point([x,y])));
+  const [startX,startY]=point(trackOutline[0]);
+  ctx.strokeStyle='#f4f8fa';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(startX-5,startY-2);ctx.lineTo(startX+5,startY+2);ctx.stroke();
+  trackGeometry={width,height,point};
+}
+function updateTrackPosition(referenceTime, distance) {
+  if (!trackGeometry) return;
+  const [x,y]=trackGeometry.point(trackPosition(referenceTime));
+  const [nextX,nextY]=trackGeometry.point(trackPosition((referenceTime+.08)%61.001));
+  const angle=Math.atan2(nextY-y,nextX-x)*180/Math.PI;
+  const marker=$('trackCar');
+  marker.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+angle+'deg)';
+  for(const id of ['speedCursor','deltaCursor']) {
+    const cursor=$(id);
+    const width=cursor.parentElement.getBoundingClientRect().width;
+    cursor.style.left=(55+(width-70)*distance/trackLength)+'px';
+  }
+}
+function stopTrackPlayback() {
+  cancelAnimationFrame(playbackFrame);
+  playbackFrame=0;
+  previousFrameTime=0;
+  $('trackPlay').textContent='再生';
+  $('trackPlay').setAttribute('aria-pressed','false');
+}
+function animateTrack(now) {
+  if (!currentCircuitProfile.length||$('circuitOutput').hidden) {
+    stopTrackPlayback();
+    return;
+  }
+  if (previousFrameTime) playbackTime+=Math.min(.12,(now-previousFrameTime)/1000)*v('playbackRate');
+  previousFrameTime=now;
+  const finish=currentCircuitProfile.at(-1).elapsed;
+  const nextDistance=interpolateSamples(currentCircuitProfile,'elapsed',Math.min(playbackTime,finish),(a,b,t)=>a.distance+(b.distance-a.distance)*t);
+  $('distanceProbe').value=String(Math.round(nextDistance));
+  updateDistanceProbe();
+  if (playbackTime>=finish) {
+    stopTrackPlayback();
+    return;
+  }
+  playbackFrame=requestAnimationFrame(animateTrack);
+}
+function toggleTrackPlayback() {
+  if (playbackFrame) {
+    stopTrackPlayback();
+    return;
+  }
+  if (!currentCircuitProfile.length||$('circuitOutput').hidden) return;
+  if (v('distanceProbe')>=trackLength) $('distanceProbe').value='0';
+  playbackTime=interpolateSamples(currentCircuitProfile,'distance',v('distanceProbe'),(a,b,t)=>a.elapsed+(b.elapsed-a.elapsed)*t);
+  $('trackPlay').textContent='一時停止';
+  $('trackPlay').setAttribute('aria-pressed','true');
+  playbackFrame=requestAnimationFrame(animateTrack);
+}
+function resetTrackPlayback() {
+  stopTrackPlayback();
+  $('distanceProbe').value='0';
+  updateDistanceProbe();
+}
+
 function updateDistanceProbe() {
   if (!currentCircuitProfile.length) return;
   const distance=v('distanceProbe');
-  const end=Math.max(1,currentCircuitProfile.findIndex(sample=>sample.distance>=distance-1e-8));
-  const before=currentCircuitProfile[end-1], after=currentCircuitProfile[end];
-  const fraction=(distance-before.distance)/(after.distance-before.distance);
-  const interpolate=key=>before[key]+(after[key]-before[key])*fraction;
-  $('pointReading').textContent=distance.toLocaleString('ja-JP')+' m ｜ 動画 '+interpolate('kph').toFixed(1)+
-    ' → 試算 '+interpolate('estimate').toFixed(1)+' km/h ｜ 累積 '+numberWithSign(interpolate('delta'),3)+' 秒';
+  const reading=interpolateSamples(currentCircuitProfile,'distance',distance,(a,b,t)=>{
+    const interpolate=key=>a[key]+(b[key]-a[key])*t;
+    return {base:interpolate('kph'), speed:interpolate('estimate'), delta:interpolate('delta'),
+      elapsed:interpolate('elapsed'), referenceTime:interpolate('t')};
+  });
+  const speedDiff=reading.speed-reading.base;
+  const speedLabel=Math.abs(speedDiff)<neutralSpeedDifference?'ほぼ同じ':speedDiff>0?'速い':'遅い';
+  $('pointReading').textContent=distance.toLocaleString('ja-JP')+' m ｜ 試算 '+reading.speed.toFixed(1)+
+    ' km/h（基準比 '+numberWithSign(speedDiff,1)+' km/h・'+speedLabel+'）｜ 経過 '+reading.elapsed.toFixed(1)+
+    ' 秒 ｜ 累積差 '+numberWithSign(reading.delta,3)+' 秒';
+  updateTrackPosition(reading.referenceTime,distance);
+
 }
 function circuitResults() {
   const temperature=$('air'), pressure=$('p'), mass=$('mass');
@@ -173,10 +366,13 @@ function circuitResults() {
   const valid=Number.isFinite(value.air)&&value.air>-273.15&&value.pressure>0&&value.mass>0;
   $('circuitOutput').hidden=!valid;
   $('circuitFeedback').textContent=valid?'':'有効な気温・気圧・車重を入力してください。';
-  if (!valid) return null;
+  if (!valid) {
+    stopTrackPlayback();
+    return null;
+  }
   const result=runCircuit(value);
   currentCircuitProfile=result;
-  updateDistanceProbe();
+  if (playbackFrame) playbackTime=interpolateSamples(result,'distance',v('distanceProbe'),(a,b,t)=>a.elapsed+(b.elapsed-a.elapsed)*t);
   const byFactor=['air','pressure','mass'].map(key=>runCircuit({...circuitBaseline,[key]:value[key]}));
   const splitFor=profile=>sectorEnds.map(t=>profile.find(point=>point.t===t).delta);
   const combined=splitFor(result);
@@ -202,6 +398,8 @@ function circuitResults() {
   $('circuitGoal').textContent=v('targetLap')>0?describeGap(61.001+overall,v('targetLap'),'目標'):'';
   drawCircuitChart($('speedChart'),result,false);
   drawCircuitChart($('deltaChart'),result,true);
+  drawTrack();
+  updateDistanceProbe();
   return overall;
 }
 
@@ -408,7 +606,12 @@ const jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
 $('runDate').value = jst.toISOString().slice(0, 16);
 for (const id of ['air','p','mass']) $('circuitInputs').append($(id).parentElement);
 $('targetLap').addEventListener('input',update);
-$('distanceProbe').addEventListener('input',updateDistanceProbe);
+$('distanceProbe').addEventListener('input',()=>{
+  stopTrackPlayback();
+  updateDistanceProbe();
+});
+$('trackPlay').addEventListener('click',toggleTrackPlayback);
+$('trackReset').addEventListener('click',resetTrackPlayback);
 $('applyTireCandidate').addEventListener('click',()=>{
   const candidate=tireCandidateValues();
   if (!candidate) return;
