@@ -1,7 +1,9 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>smGOLF TC2000</title><style> *{box-sizing:border-box}body{margin:auto;max-width:850px;background:#101114;color:#fafafa;font:15px system-ui;padding:18px}h1{font-size:27px;margin:6px 0}h2{font-size:17px}small,p{color:#b9bbc0;line-height:1.6}.panel{background:#202124;border:1px solid #3c3d42;border-radius:14px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#17181b;padding:12px;border-radius:9px}.metric strong{display:block;font-size:25px;color:#ff334b;margin-top:5px}label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}input,button,select{font:inherit;color:inherit;background:#101114;border:1px solid #777980;border-radius:7px;padding:10px}input[type=number]{width:105px}button{cursor:pointer;background:#303136;margin:3px}button.primary{background:#d71932;color:#ffffff;font-weight:bold}#lap{font-size:48px;font-weight:800;color:#ff334b}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #3c3d42;text-align:right}td:first-child,th:first-child{text-align:left} .warn{color:#ff334b} .hero{position:relative;overflow:hidden;border-radius:14px;border:1px solid #444;margin-bottom:14px;background:#101114}.hero img{display:block;width:100%;height:auto}.hero-copy{padding:15px 17px;border-top:4px solid #e21d38;background:linear-gradient(115deg,#202124,#101114)}.hero-copy small{letter-spacing:1px}.hero-copy h1{font-style:italic;letter-spacing:-.7px}.hero-copy b{color:#ff334b}.hero-copy .spec{color:#e5e5e7;font-size:12px;letter-spacing:.4px}button.primary{background:#d71932;color:white} @media(max-width:480px){body{padding:10px}.panel{padding:12px}h1{font-size:25px}} .history-entry{margin:12px 0;padding:10px;background:#17181b;border-radius:8px}.history-entry summary{cursor:pointer}.history-entry dt,.history-entry dd{overflow-wrap:anywhere}.history-entry dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px}.history-entry dd{margin:0;text-align:right}#runNotes,.history-editor textarea{width:100%;font:inherit;color:inherit;background:#101114;border:1px solid #777980;border-radius:7px;padding:8px}.history-editor label{flex-wrap:wrap}.history-editor input{max-width:100%}.history-editor h3{margin-bottom:6px}.history-editor [role="alert"]{color:#ff6678}.distance-control{display:grid}.distance-control input{width:100%;accent-color:#ff5066}.circuit-panel h3{margin-bottom:0}.circuit-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.circuit-inputs label{display:grid;gap:6px;margin:0}.circuit-inputs input[type=number]{width:100%}.circuit-chart{display:block;width:100%;background:#17181b;border-radius:8px}.speed-chart{height:230px}.delta-chart{height:155px}.chart-key{display:flex;flex-wrap:wrap;gap:4px 15px}.chart-key span:last-child{color:#ff8796}.circuit-table{overflow-x:auto;margin-top:14px}.circuit-table table{min-width:540px}.circuit-table th:first-child{text-align:left}#circuitFeedback:empty{display:none}.track-stage{position:relative;background:#111923;overflow:hidden;border:1px solid #303b4a;border-radius:12px;margin-top:8px}.track-stage canvas{width:100%;height:clamp(240px,70vw,430px);display:block}.track-legend,.track-controls{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.track-legend span{white-space:nowrap}.track-faster{color:#48f496}.track-slower{color:#ff5368}.track-neutral{color:#abb4c1}.track-controls label{margin:0 auto 0 0}.race-car{position:absolute;left:0;top:0;width:19px;height:11px;border:2px solid #162034;border-radius:4px 7px 7px 4px;box-shadow:0 0 0 1px currentColor;pointer-events:none}.race-car::after{content:"";position:absolute;right:2px;top:2px;width:4px;height:3px;border-radius:1px;background:#273442}.reference-key,#referenceCar,.reference-meter{--accent:#80dcff;color:var(--accent)}.comparison-key,#comparisonCar,.comparison-meter{--accent:#ffca68;color:var(--accent)}.race-car{background:currentColor}.performance-settings{margin-top:10px}.performance-settings summary{cursor:pointer}.race-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-variant-numeric:tabular-nums}.race-gap,.race-meter{min-width:0;border:1px solid #303b4a;border-radius:10px;background:#111923}.race-gap{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;grid-column:1/-1;padding:10px}.race-gap strong{font-size:clamp(19px,4vw,28px);color:#edf1f8}.race-gap strong[data-trend=ahead]{color:#48f496}.race-gap strong[data-trend=behind]{color:#ff8796}.race-gap span{color:#bdc8d7;font-size:13px}.race-meter{padding:10px;text-align:center}.race-meter h4{margin:0 0 6px;color:#eef3f8}.race-meter h4 span{color:var(--accent)}.race-meter h4 small{display:block;font-size:10px}.race-meter h4{min-height:36px}.dial{--sweep:0deg;width:min(100%,118px);aspect-ratio:1;box-sizing:border-box;margin:0 auto;position:relative;border-radius:50%;background:conic-gradient(from 225deg,var(--accent) 0 var(--sweep),#354252 var(--sweep) 270deg,transparent 270deg 360deg);display:grid;place-items:center}.dial::before{content:"";position:absolute;inset:6px;background:#111923;border-radius:50%}.dial div{position:relative;line-height:1;display:grid;gap:4px}.dial strong{font-size:clamp(21px,4vw,31px);color:#f5f8fb}.dial small{font-size:11px}.race-meter p{margin:5px 0}.meter-peak{font-size:13px}.meter-peak strong{color:var(--accent);font-size:17px}.meter-position{font-size:12px;white-space:nowrap}.meter-inputs{margin:8px 0 0;padding-top:7px;border-top:1px solid #303b4a;display:grid;grid-template-columns:auto 1fr;gap:3px 6px;text-align:left;font-size:11px;color:#c6d0db}.meter-inputs dd{text-align:right;margin:0}.meter-inputs dt{white-space:nowrap}.chart-stage{position:relative}.chart-stage span{position:absolute;top:25px;bottom:29px;width:1px;background:#f1d485;pointer-events:none}.tire-common,.tire-columns fieldset{min-width:0;border:1px solid #45505d;border-radius:9px;margin:10px 0;padding:10px 12px}.tire-common legend,.tire-columns legend{font-weight:bold;color:#dce7f5;padding:0 6px}.tire-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}.tire-columns label,.tire-common label{font-size:13px}.tire-columns input[type=number]{width:90px;flex-shrink:0}.meter-splits{margin:8px 0;display:grid;gap:3px;text-align:left;color:#dce4ef}.meter-split{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 5px;padding:4px 6px;border:1px solid transparent;border-radius:5px;font-size:11px}.meter-split.is-current{border-color:var(--accent);background:#202b39}.meter-split dt{font-weight:700;white-space:nowrap}.meter-split dd{margin:0;text-align:right;white-space:nowrap}.meter-split time{font-weight:700;color:#f7f9fc;font-size:12px}.meter-split small{display:block;font-size:10px;line-height:1.2}.meter-split small[data-trend=ahead]{color:#78ebb0}.meter-split small[data-trend=behind]{color:#ff9dac}</style></head><body><header class="hero"><img src="golf.jpg" alt="筑波を走行する白いGolf GTI Clubsport、ゼッケン13"><div class="hero-copy"><small>SMGOLF / TIME ATTACK ENGINEERING</small><h1>TC2000 <b>SIMULATOR</b></h1><div class="spec">GOLF 7 GTI CLUBSPORT · 375 PS · 1,300 KG</div><small>ADVAN A050 A1 / NO. 13</small></div></header><section class="panel circuit-panel" aria-labelledby="circuitTitle">
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>smGOLF TC2000</title><style> *{box-sizing:border-box}body{margin:auto;max-width:850px;background:#101114;color:#fafafa;font:15px system-ui;padding:18px}h1{font-size:27px;margin:6px 0}h2{font-size:17px}small,p{color:#b9bbc0;line-height:1.6}.panel{background:#202124;border:1px solid #3c3d42;border-radius:14px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#17181b;padding:12px;border-radius:9px}.metric strong{display:block;font-size:25px;color:#ff334b;margin-top:5px}label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}input,button,select{font:inherit;color:inherit;background:#101114;border:1px solid #777980;border-radius:7px;padding:10px}input[type=number]{width:105px}button{cursor:pointer;background:#303136;margin:3px}button.primary{background:#d71932;color:#ffffff;font-weight:bold}#lap{font-size:48px;font-weight:800;color:#ff334b}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #3c3d42;text-align:right}td:first-child,th:first-child{text-align:left} .warn{color:#ff334b} .hero{position:relative;overflow:hidden;border-radius:14px;border:1px solid #444;margin-bottom:14px;background:#101114}.hero img{display:block;width:100%;height:auto}.hero-copy{padding:15px 17px;border-top:4px solid #e21d38;background:linear-gradient(115deg,#202124,#101114)}.hero-copy small{letter-spacing:1px}.hero-copy h1{font-style:italic;letter-spacing:-.7px}.hero-copy b{color:#ff334b}.hero-copy .spec{color:#e5e5e7;font-size:12px;letter-spacing:.4px}button.primary{background:#d71932;color:white} @media(max-width:480px){body{padding:10px}.panel{padding:12px}h1{font-size:25px}} .history-entry{margin:12px 0;padding:10px;background:#17181b;border-radius:8px}.history-entry summary{cursor:pointer}.history-entry dt,.history-entry dd{overflow-wrap:anywhere}.history-entry dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px}.history-entry dd{margin:0;text-align:right}#runNotes,.history-editor textarea{width:100%;font:inherit;color:inherit;background:#101114;border:1px solid #777980;border-radius:7px;padding:8px}.history-editor label{flex-wrap:wrap}.history-editor input{max-width:100%}.history-editor h3{margin-bottom:6px}.history-editor [role="alert"]{color:#ff6678}.distance-control{display:grid}.distance-control input{width:100%;accent-color:#ff5066}.circuit-panel h3{margin-bottom:0}.circuit-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.circuit-inputs label{display:grid;gap:6px;margin:0}.circuit-inputs input[type=number]{width:100%}.circuit-chart{display:block;width:100%;background:#17181b;border-radius:8px}.speed-chart{height:230px}.delta-chart{height:155px}.chart-key{display:flex;flex-wrap:wrap;gap:4px 15px}.chart-key span:last-child{color:#ff8796}.circuit-table{overflow-x:auto;margin-top:14px}.circuit-table table{min-width:540px}.circuit-table th:first-child{text-align:left}#circuitFeedback:empty{display:none}.track-stage{position:relative;background:#111923;overflow:hidden;border:1px solid #303b4a;border-radius:12px;margin-top:8px}.track-stage canvas{width:100%;height:clamp(240px,70vw,430px);display:block}.track-legend,.track-controls{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.track-legend span{white-space:nowrap}.track-faster{color:#48f496}.track-slower{color:#ff5368}.track-neutral{color:#abb4c1}.track-controls label{margin:0 auto 0 0}.race-car{position:absolute;left:0;top:0;width:19px;height:11px;border:2px solid #162034;border-radius:4px 7px 7px 4px;box-shadow:0 0 0 1px currentColor;pointer-events:none}.race-car::after{content:"";position:absolute;right:2px;top:2px;width:4px;height:3px;border-radius:1px;background:#273442}.reference-key,#referenceCar,.reference-meter{--accent:#80dcff;color:var(--accent)}.comparison-key,#comparisonCar,.comparison-meter{--accent:#ffca68;color:var(--accent)}.race-car{background:currentColor}.performance-settings{margin-top:10px}.performance-settings summary{cursor:pointer}.race-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-variant-numeric:tabular-nums}.race-gap,.race-meter{min-width:0;border:1px solid #303b4a;border-radius:10px;background:#111923}.race-gap{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;grid-column:1/-1;padding:10px}.race-gap strong{font-size:clamp(19px,4vw,28px);color:#edf1f8}.race-gap strong[data-trend=ahead]{color:#48f496}.race-gap strong[data-trend=behind]{color:#ff8796}.race-gap span{color:#bdc8d7;font-size:13px}.race-meter{padding:10px;text-align:center}.race-meter h4{margin:0 0 6px;color:#eef3f8}.race-meter h4 span{color:var(--accent)}.race-meter h4 small{display:block;font-size:10px}.race-meter h4{min-height:36px}.dial{--sweep:0deg;width:min(100%,118px);aspect-ratio:1;box-sizing:border-box;margin:0 auto;position:relative;border-radius:50%;background:conic-gradient(from 225deg,var(--accent) 0 var(--sweep),#354252 var(--sweep) 270deg,transparent 270deg 360deg);display:grid;place-items:center}.dial::before{content:"";position:absolute;inset:6px;background:#111923;border-radius:50%}.dial div{position:relative;line-height:1;display:grid;gap:4px}.dial strong{font-size:clamp(21px,4vw,31px);color:#f5f8fb}.dial small{font-size:11px}.race-meter p{margin:5px 0}.meter-peak{font-size:13px}.meter-peak strong{color:var(--accent);font-size:17px}.meter-position{font-size:12px;white-space:nowrap}.meter-inputs{margin:8px 0 0;padding-top:7px;border-top:1px solid #303b4a;display:grid;grid-template-columns:auto 1fr;gap:3px 6px;text-align:left;font-size:11px;color:#c6d0db}.meter-inputs dd{text-align:right;margin:0}.meter-inputs dt{white-space:nowrap}.chart-stage{position:relative}.chart-stage span{position:absolute;top:25px;bottom:29px;width:1px;background:#f1d485;pointer-events:none}.tire-common,.tire-columns fieldset{min-width:0;border:1px solid #45505d;border-radius:9px;margin:10px 0;padding:10px 12px}.tire-common legend,.tire-columns legend{font-weight:bold;color:#dce7f5;padding:0 6px}.tire-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}.tire-columns label,.tire-common label{font-size:13px}.tire-columns input[type=number]{width:90px;flex-shrink:0}.meter-splits{margin:8px 0;display:grid;gap:3px;text-align:left;color:#dce4ef}.meter-split{min-height:36px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 5px;padding:4px 6px;border:1px solid transparent;border-radius:5px;font-size:11px}.meter-split.is-current{border-color:var(--accent);background:#202b39}.meter-split dt{font-weight:700;white-space:nowrap}.meter-split dd{margin:0;text-align:right;white-space:nowrap}.meter-split time{font-weight:700;color:#f7f9fc;font-size:12px}.meter-split small{display:block;font-size:10px;line-height:1.2}.meter-split small[data-trend=ahead]{color:#78ebb0}.meter-split small[data-trend=behind]{color:#ff9dac}</style></head><body><header class="hero"><img src="golf.jpg" alt="筑波を走行する白いGolf GTI Clubsport、ゼッケン13"><div class="hero-copy"><small>SMGOLF / TIME ATTACK ENGINEERING</small><h1>TC2000 <b>SIMULATOR</b></h1><div class="spec">GOLF 7 GTI CLUBSPORT · 375 PS · 1,300 KG</div><small>ADVAN A050 A1 / NO. 13</small></div></header><section class="panel circuit-panel" aria-labelledby="circuitTitle">
   <h2 id="circuitTitle">筑波TC2000｜走行動画ベースの比較</h2>
   <label>基準にする実測走行 <select id="baselineYear"><option value="2026">2026年12月5日</option><option value="2025">2025年12月13日</option></select></label>
+  <label>比較する走行 <select id="comparisonRun"><option value="simulation">設定変更車（試算）</option><option value="2025">2025年12月13日（実測）</option><option value="2026">2026年12月5日（実測）</option></select></label>
   <p id="baselineDescription"></p>
+  <div id="simulationInputs">
   <div class="circuit-inputs" id="circuitInputs"></div>
   <details class="performance-settings">
     <summary>エンジン出力・タイヤグリップ</summary>
@@ -9,11 +11,12 @@
     <p>出力感度は空気密度による出力変化の仮定です。0では出力一定、初期値0.30は比較用の仮定です。グリップは基準車を100％とし、直接変更できます。<a href="#tireSettings">タイヤの前後別設定</a>で基準温度・内圧から外れた場合の影響も設定できます。</p>
   </details>
   <button type="button" onclick="resetCircuitReference()">基準条件に戻す</button>
+  </div>
   <p id="circuitFeedback" role="status"></p>
   <div id="circuitOutput">
-    <div class="metric"><small>気温・気圧・車重によるラップ試算</small><strong id="circuitLap"></strong><span id="circuitDifference"></span><p id="circuitGoal"></p></div>
+    <div class="metric"><small id="circuitLapLabel">気温・気圧・車重によるラップ試算</small><strong id="circuitLap"></strong><span id="circuitDifference"></span><p id="circuitGoal"></p></div>
         <h3>コース図と走行再生</h3>
-    <p class="track-legend"><span class="track-faster">● 速い</span><span class="track-slower">● 遅い</span><span class="track-neutral">● ほぼ同じ</span><span class="reference-key">● 基準車</span><span class="comparison-key">● 設定変更車</span></p>
+    <p class="track-legend"><span class="track-faster">● 速い</span><span class="track-slower">● 遅い</span><span class="track-neutral">● ほぼ同じ</span><span class="reference-key">● 基準車</span><span id="comparisonKey" class="comparison-key">● 設定変更車</span></p>
     <div class="track-stage">
       <canvas id="trackMap" role="img" aria-label="車載動画を基にした筑波コース2000の概略図。緑は基準より速い区間、赤は基準より遅い区間、灰色はほぼ同じ区間。"></canvas>
       <span id="referenceCar" class="race-car" aria-hidden="true"></span>
@@ -24,9 +27,9 @@
       <button type="button" id="trackReset">スタートへ</button>
       <label>再生速度 <select id="playbackRate"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
     </div>
-    <label class="distance-control">設定変更車の位置<input id="distanceProbe" type="range" min="0" max="2045" value="0"></label>
+    <label class="distance-control">比較車の位置<input id="distanceProbe" type="range" min="0" max="2045" value="0"></label>
     <div class="race-board">
-      <div class="race-gap"><small>変更車の現在位置での通過タイム差</small><strong id="liveGap">同タイム</strong><span id="raceClock">共通時計 0.0 秒</span></div>
+      <div class="race-gap"><small>比較車の現在位置での通過タイム差</small><strong id="liveGap">同タイム</strong><span id="raceClock">共通時計 0.0 秒</span></div>
       <section class="race-meter reference-meter" aria-labelledby="referenceMeterTitle">
         <h4 id="referenceMeterTitle"><span>●</span> 基準車 <small id="referenceDate"></small></h4>
         <div class="dial" id="referenceDial"><div><strong id="referenceSpeed"></strong><small>km/h</small></div></div>
@@ -36,29 +39,30 @@
         <dl class="meter-inputs"><dt>気温</dt><dd id="referenceAir"></dd><dt>現地気圧</dt><dd id="referencePressure"></dd><dt>車重</dt><dd id="referenceMass"></dd><dt>出力</dt><dd id="referencePower"></dd><dt>グリップ</dt><dd>100%</dd></dl>
       </section>
       <section class="race-meter comparison-meter" aria-labelledby="comparisonMeterTitle">
-        <h4 id="comparisonMeterTitle"><span>●</span> 設定変更車</h4>
+        <h4 id="comparisonMeterTitle"><span>●</span> <b id="comparisonName">設定変更車</b><small id="comparisonDate"></small></h4>
         <div class="dial" id="comparisonDial"><div><strong id="comparisonSpeed"></strong><small>km/h</small></div></div>
         <p class="meter-peak">最高速 <strong id="comparisonPeak"></strong> km/h</p>
         <p id="comparisonPosition" class="meter-position"></p>
         <dl id="comparisonMeterSplits" class="meter-splits" aria-label="セクタータイム"></dl>
-        <dl class="meter-inputs"><dt>気温</dt><dd id="meterAir"></dd><dt>現地気圧</dt><dd id="meterPressure"></dd><dt>車重</dt><dd id="meterMass"></dd><dt>試算出力</dt><dd id="meterPower"></dd><dt>グリップ</dt><dd id="meterGrip"></dd></dl>
+        <dl class="meter-inputs"><dt>気温</dt><dd id="meterAir"></dd><dt>現地気圧</dt><dd id="meterPressure"></dd><dt>車重</dt><dd id="meterMass"></dd><dt id="meterPowerLabel">試算出力</dt><dd id="meterPower"></dd><dt>グリップ</dt><dd id="meterGrip"></dd></dl>
       </section>
     </div>
     <p>コース形状と車の位置は、車載動画のミニマップを基にした概略です。</p>
     <h3>コース上の速度（km/h）</h3>
-    <p class="chart-key"><span>灰色の破線：動画の速度</span><span>赤い実線：入力条件での試算</span></p>
+    <p class="chart-key"><span>灰色の破線：基準の実測速度</span><span id="comparisonChartKey">赤い実線：入力条件での試算</span></p>
     <div class="chart-stage"><canvas id="speedChart" class="circuit-chart speed-chart" role="img" aria-label="コース距離に沿った動画の速度と変更条件の試算速度"></canvas><span id="speedCursor" aria-hidden="true"></span></div>
     <h3>積み上がったタイム差（秒）</h3>
     <p>下がる区間は短縮、上がる区間はタイムロスです。</p>
     <div class="chart-stage"><canvas id="deltaChart" class="circuit-chart delta-chart" role="img" aria-label="コース距離に沿った累積タイム差"></canvas><span id="deltaCursor" aria-hidden="true"></span></div>
     <div class="circuit-table" tabindex="0">
       <table aria-label="区間タイム、最高速、各入力単独のタイム差">
-        <thead><tr><th scope="col">区間</th><th scope="col">試算タイム</th><th scope="col">実測との差</th><th scope="col">最高速と差<br>km/h</th><th scope="col">気温のみ<br>秒</th><th scope="col">気圧のみ<br>秒</th><th scope="col">車重のみ<br>秒</th><th scope="col">グリップのみ<br>秒</th></tr></thead>
+        <thead><tr><th scope="col">区間</th><th scope="col" id="comparisonTimeHead">試算タイム</th><th scope="col">基準との差</th><th scope="col">最高速と差<br>km/h</th><th scope="col" class="simulation-factor">気温のみ<br>秒</th><th scope="col" class="simulation-factor">気圧のみ<br>秒</th><th scope="col" class="simulation-factor">車重のみ<br>秒</th><th scope="col" class="simulation-factor">グリップのみ<br>秒</th></tr></thead>
         <tbody id="circuitSplits"></tbody>
       </table>
     </div>
   </div>
-  <p>左右比較動画の選択した年の速度を採用。表示速度の間を補間し、推定距離を2,045 mに合わせています。気温・気圧は空気抵抗と出力に、車重と出力は加速に、グリップは主に旋回・減速区間に反映します。出力感度とグリップは入力した仮定で、実測による校正はしていません。気温・気圧列は出力と空気抵抗、グリップ列はタイヤ条件による補正を含みます。最高速の基準は動画の表示値です。</p>
+  <p>速度は車載動画の表示値です。走行位置は推定距離を使い、両年のセクター境界が重なるよう補正しています。区間タイムには記録上の実測値を使います。</p>
+  <p id="simulationNotes">試算では気温・気圧を空気抵抗と出力に、車重と出力を加速に、グリップを主に旋回・減速に反映します。出力感度とグリップは入力した仮定です。</p>
 </section>
 <section class="panel" aria-labelledby="scenarioTitle"><h2 id="scenarioTitle">ラップタイム試算</h2><div id="lap"></div><div id="delta"></div><p>自己ベスト 60.672秒</p><label>目標ラップ（秒）<input id="targetLap" type="number" step="0.001" min="0.001" value="59.950"></label><p>この欄ではセクター短縮量とタイヤ補正を試せます。</p><p>各セクターで何秒短縮できそうかを入力すると、試算ラップが更新されます。マイナスを入れるとタイム悪化も試せます。</p><div id="sectors"></div><details><summary>タイヤ温度・内圧の補正設定</summary><p>前後の推定値の平均を使います。基準から1℃または1kPa上がると何秒変わるかを入力してください。マイナスで短縮、プラスで悪化します。初期値の0では補正しません。</p><button type="button" onclick="setTireReference()">現在の推定値を基準にする</button><div id="tireModel"></div></details><p id="tireEffect"></p><table><thead><tr><th>区間</th><th>前回</th><th>補正前の試算</th><th>目標配分</th></tr></thead><tbody id="sectorTable"></tbody></table></section><div class="panel"><button onclick="preset(12)">12/12 08:00</button><button onclick="preset(13)">12/13 08:00</button><button class="primary" onclick="weather()">最新気象取得</button><p id="status">気象初期値は前回の試算用仮定です。</p><label>予報日時（日本時間）<input id="date" type="datetime-local" value="2026-12-13T08:00"></label><div id="weatherFields"></div></div><section class="panel"><h2>車両・タイヤの計算結果</h2><p>ラップタイム試算にはセクター短縮量と、設定したタイヤ補正が反映されます。タイヤの補正は入力した感度による仮定です。</p><div class="grid" id="metrics"></div></section><div class="panel"><h2>車両・空力</h2><div id="car"></div></div><div class="panel"><h2 id="tireSettings">タイヤ・温度・内圧</h2><details><summary>気象からタイヤ設定候補を試算</summary><p>基準条件の設定で得られる取り外し後の推定温度・内圧を、今の気温・気圧でも再現する候補です。前後それぞれの加熱・冷却条件を使います。</p><div id="tireReferenceFields"></div><p id="tireCandidate"></p><button id="applyTireCandidate" type="button">候補をタイヤ入力欄に反映</button><p>候補は比較用の計算値です。実車の指定条件と実測値を優先してください。</p></details><fieldset class="tire-common"><legend>前後の共通設定</legend><div id="tires"></div></fieldset>
 <p>前後別の加熱・冷却欄は空欄なら共通設定を使います。加熱前の温度が空欄なら外気温を使います。実測値を入力すると、その時点の計算値を置き換えます。</p>
@@ -198,13 +202,42 @@ function makeCircuitSamples(run) {
   return samples;
 }
 const canonicalTrackSamples=makeCircuitSamples(referenceRuns['2026']);
-let circuitBaseline,sectorEnds,circuitSamples,circuitSectors;
+const circuitSectors=referenceRuns['2026'].sectorEnds.map(t=>canonicalTrackSamples.find(sample=>sample.t===t).distance);
+function alignReferenceSectors(run) {
+  const samples=makeCircuitSamples(run);
+  const measuredBoundaries=[0,...run.sectorEnds.map(t=>samples.find(p=>p.t===t).distance)];
+  const sharedBoundaries=[0,...circuitSectors];
+  let sector=0;
+  for (const sample of samples) {
+    if (sample.t>run.sectorEnds[sector]) sector++;
+    const end=sector+1;
+    const ratio=(sample.distance-measuredBoundaries[sector])/(measuredBoundaries[end]-measuredBoundaries[sector]);
+    sample.distance=ratio>=1?sharedBoundaries[end]:sharedBoundaries[sector]+
+      ratio*(sharedBoundaries[end]-sharedBoundaries[sector]);
+  }
+  return samples;
+}
+const referenceProfiles={'2025':alignReferenceSectors(referenceRuns['2025']),'2026':canonicalTrackSamples};
+let circuitBaseline,sectorEnds,circuitSamples;
+function actualComparison(runKey) {
+  const other=referenceProfiles[runKey];
+  const distances=[...new Set([...circuitSamples,...other].map(sample=>sample.distance))].sort((a,b)=>a-b);
+  const at=(samples,distance)=>interpolateSamples(samples,'distance',distance,(a,b,t)=>{
+    if(t===0) return a;
+    if(t===1) return b;
+    return {t:a.t+(b.t-a.t)*t,kph:a.kph+(b.kph-a.kph)*t};
+  });
+  return distances.map(distance=>{
+    const reference=at(circuitSamples,distance),compare=at(other,distance);
+    return {distance,t:reference.t,kph:reference.kph,estimate:compare.kph,
+      elapsed:compare.t,delta:compare.t-reference.t};
+  });
+}
 function chooseReferenceRun() {
   const run=referenceRuns[$('baselineYear').value];
   circuitBaseline={...run,pressure:1028,power:375,powerSensitivity:.3,grip:100};
   sectorEnds=run.sectorEnds;
-  circuitSamples=run===referenceRuns['2026']?canonicalTrackSamples:makeCircuitSamples(run);
-  circuitSectors=sectorEnds.map(t=>circuitSamples.find(sample=>sample.t===t).distance);
+  circuitSamples=referenceProfiles[$('baselineYear').value];
   const lap=sectorEnds.at(-1).toFixed(3);
   $('baselineDescription').textContent=run.date+'の実測 '+lap+'秒、気温 '+run.air+'℃、車重 '+run.mass.toLocaleString('ja-JP')+' kg。基準の現地気圧と出力は仮定です。';
   $('referenceDate').textContent=run.shortDate+' 実測';
@@ -515,7 +548,7 @@ function renderRaceFrame() {
   updateRaceMeter('comparison',comparison.estimate,comparison,playbackTime>=comparisonFinish);
   const gap=Number(comparison.delta.toFixed(3));
   const lead=$('liveGap');
-  lead.textContent=gap===0?'同タイム':'変更車が '+Math.abs(gap).toFixed(3)+' 秒'+(gap<0?'先行':'遅れ');
+  lead.textContent=gap===0?'同タイム':'比較車が '+Math.abs(gap).toFixed(3)+' 秒'+(gap<0?'先行':'遅れ');
   lead.dataset.trend=gap===0?'even':gap<0?'ahead':'behind';
   $('raceClock').textContent='共通時計 '+playbackTime.toFixed(1)+' 秒';
 }
@@ -567,10 +600,23 @@ function seekTrackDistance() {
   renderRaceFrame();
 }
 function circuitResults() {
+  const runKey=$('comparisonRun').value;
+  const compareRun=referenceRuns[runKey];
+  const isSimulation=!compareRun;
+  $('simulationInputs').hidden=!isSimulation;
+  $('simulationNotes').hidden=!isSimulation;
+  document.querySelectorAll('.simulation-factor').forEach(cell=>cell.hidden=!isSimulation);
+  $('comparisonName').textContent=isSimulation?'設定変更車':'比較車';
+  $('comparisonDate').textContent=isSimulation?'':compareRun.shortDate+' 実測';
+  $('comparisonKey').textContent=isSimulation?'● 設定変更車':'● 比較車';
+  $('comparisonChartKey').textContent=isSimulation?'赤い実線：入力条件での試算':'赤い実線：比較車の実測速度';
+  $('comparisonTimeHead').textContent=isSimulation?'試算タイム':'比較車の実測タイム';
+  $('circuitLapLabel').textContent=isSimulation?'気温・気圧・車重によるラップ試算':'比較車の実測ラップ';
+  $('meterPowerLabel').textContent=isSimulation?'試算出力':'出力';
   const temperature=$('air'), pressure=$('p'), mass=$('mass');
   const value={air:temperature.valueAsNumber,pressure:pressure.valueAsNumber,mass:mass.valueAsNumber,
     power:$('power').valueAsNumber,powerSensitivity:$('powerSensitivity').valueAsNumber,grip:estimatedGrip(calc())};
-  const valid=Object.values(value).every(Number.isFinite)&&value.air>-273.15&&value.pressure>0&&
+  const valid=!isSimulation||Object.values(value).every(Number.isFinite)&&value.air>-273.15&&value.pressure>0&&
     value.mass>0&&value.power>0&&value.powerSensitivity>=0&&$('grip').valueAsNumber>0&&value.grip>0;
   $('circuitOutput').hidden=!valid;
   $('circuitFeedback').textContent=valid?'':'気温・気圧・車重・出力・グリップに有効な値を入力してください。';
@@ -578,19 +624,19 @@ function circuitResults() {
     stopTrackPlayback();
     return null;
   }
-  const result=runCircuit(value);
+  const result=isSimulation?runCircuit(value):actualComparison(runKey);
   currentCircuitProfile=result;
   playbackTime=Math.min(playbackTime,raceFinishTime());
   $('referencePeak').textContent=Math.max(...result.map(sample=>sample.kph)).toFixed(1);
   $('comparisonPeak').textContent=Math.max(...result.map(sample=>sample.estimate)).toFixed(1);
-  $('meterAir').textContent=value.air.toLocaleString('ja-JP')+' ℃';
-  $('meterPressure').textContent=value.pressure.toLocaleString('ja-JP')+' hPa';
-  $('meterMass').textContent=value.mass.toLocaleString('ja-JP')+' kg';
-  $('meterPower').textContent=weatherAdjustedPower(value).toFixed(1)+' PS';
-  $('meterGrip').textContent=value.grip.toFixed(1)+'%';
-  const byFactor=['air','pressure','mass','grip'].map(key=>runCircuit({
+  $('meterAir').textContent=(compareRun??value).air.toLocaleString('ja-JP')+' ℃';
+  $('meterPressure').textContent=isSimulation?value.pressure.toLocaleString('ja-JP')+' hPa':'未記録';
+  $('meterMass').textContent=(compareRun??value).mass.toLocaleString('ja-JP')+' kg';
+  $('meterPower').textContent=isSimulation?weatherAdjustedPower(value).toFixed(1)+' PS':'未記録';
+  $('meterGrip').textContent=isSimulation?value.grip.toFixed(1)+'%':'未測定';
+  const byFactor=isSimulation?['air','pressure','mass','grip'].map(key=>runCircuit({
     ...circuitBaseline,powerSensitivity:value.powerSensitivity,[key]:value[key]
-  }));
+  })):[];
   const splitFor=profile=>sectorEnds.map(t=>profile.find(point=>point.t===t).delta);
   const combined=splitFor(result);
   updateMeterSplits(combined);
@@ -613,7 +659,7 @@ function circuitResults() {
   const overall=combined.at(-1);
   const baseLap=sectorEnds.at(-1);
   $('circuitLap').textContent=(baseLap+overall).toFixed(3)+' 秒';
-  $('circuitDifference').textContent='実測'+baseLap.toFixed(3)+'秒との差 '+numberWithSign(overall,3)+' 秒';
+  $('circuitDifference').textContent='基準 '+baseLap.toFixed(3)+' 秒との差 '+numberWithSign(overall,3)+' 秒';
   $('circuitGoal').textContent=v('targetLap')>0?describeGap(baseLap+overall,v('targetLap'),'目標'):'';
   drawCircuitChart($('speedChart'),result,false);
   drawCircuitChart($('deltaChart'),result,true);
@@ -834,12 +880,14 @@ const jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
 $('runDate').value = jst.toISOString().slice(0, 16);
 for (const id of ['air','p','mass']) $('circuitInputs').append($(id).parentElement);
 $('targetLap').addEventListener('input',update);
-$('baselineYear').addEventListener('change',()=>{
-  stopTrackPlayback();
-  playbackTime=0;
-  chooseReferenceRun();
-  update();
-});
+for (const id of ['baselineYear','comparisonRun']) {
+  $(id).addEventListener('change',()=>{
+    stopTrackPlayback();
+    playbackTime=0;
+    chooseReferenceRun();
+    update();
+  });
+}
 $('distanceProbe').addEventListener('input',seekTrackDistance);
 $('trackPlay').addEventListener('click',toggleTrackPlayback);
 $('trackReset').addEventListener('click',resetTrackPlayback);
