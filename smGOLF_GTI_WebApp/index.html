@@ -43,10 +43,11 @@
 </div>
 <p id="tireState"></p>
 <label class="speed-mode"><input id="newTires" type="checkbox"> 4本新品</label>
+<p id="newTireLapDelta" role="status" hidden></p>
 <details><summary>温度・内圧からグリップを補正する</summary>
 <p>前後の走行前推定値を平均し、基準温度と基準内圧からのずれでグリップを補正します。初期感度は温度1℃あたり0.24ポイント、内圧1 kPaあたり0.08ポイントの低下とした比較用の仮定です。係数を0にすると、その項目の補正を止められます。</p>
 <button type="button" onclick="setTireReference()">現在の推定値を基準にする</button>
-<div id="gripTemperatureFields"></div><p>横浜ゴムのA050 A1公開資料からは、新品と使用済みの温度・内圧に対する感度差は確認できません。新品感度倍率の初期値は1.00です。倍率を上げると、基準から外れたときのグリップ低下を大きく試算できます。<a href="https://www.y-yokohama.com/release/?id=4636&amp;lang=jp">横浜ゴム A050 A1資料</a></p><p id="gripEffect"></p></details><p class="warn">温度・内圧は理想気体と簡易冷却モデルによる比較値。安全な設定値を示すものではありません。メーカー指定条件を優先してください。</p>
+<div id="gripTemperatureFields"></div><p>横浜ゴムのA050 A1公開資料からは、新品と使用済みの温度・内圧に対する感度差は確認できません。新品感度倍率の初期値1.25は比較用の仮定です。基準から外れたときのグリップ低下を25％大きく試算します。<a href="https://www.y-yokohama.com/release/?id=4636&amp;lang=jp">横浜ゴム A050 A1資料</a></p><p id="gripEffect"></p></details><p class="warn">温度・内圧は理想気体と簡易冷却モデルによる比較値。安全な設定値を示すものではありません。メーカー指定条件を優先してください。</p>
 <a id="compareVehicleSetup" class="primary-link" data-open-tab="simulationTab" href="#circuitTitle">入力した条件でシミュレーションへ</a>
 </section></div>
 <div id="simulationView" role="tabpanel" aria-labelledby="simulationTab" hidden><section class="panel circuit-panel" aria-labelledby="circuitTitle">
@@ -170,7 +171,7 @@ function tireFields(warmer, pressure, initial) {
 
 const specs={weatherFields:[['air','外気温 ℃',4,0.1],['p','現地気圧 hPa',1028,0.1],['rh','湿度 %',80,1],['wind','風速 m/s',0,0.1],['dir','風向 °',0,1]],performanceFields:[['powerSensitivity','空気密度に対する出力感度',0.3,0.05],['grip','タイヤグリップ（基準比） %',100,1]],car:[['power','出力 PS',375,1],['mass','総走行重量 kg',1300,1],['torque','最大トルク Nm',488,1],['boost','ゲージ過給圧 bar（仮定）',1.6,0.1],['speed','対地速度 km/h（空力計算用）',181.513,0.001],['cda','CdA m²（仮定）',0.75,0.01],['cla','ウイング |CL|A m²（仮定）',0.4,0.01],['headwind','向かい風成分 m/s（手動）',0,0.1]],tires:[['heat','加熱時間 分',120,0.1],['hold','保温時間 分',0,0.1],['wait','取り外してから走行まで 分',6,0.1]],
 frontTireDetails:tireFields('f','fp',60),rearTireDetails:tireFields('r','rp',70),
-tireReferenceFields:[['baselineAir','基準の気温 ℃',16,0.1],['baselinePressure','基準の現地気圧 hPa（仮定）',1028,0.1],['baselineFront','基準の前ウォーマー ℃',60,0.1],['baselineRear','基準の後ウォーマー ℃',70,0.1],['baselineFrontPressure','基準の前内圧 kPa',140,0.1],['baselineRearPressure','基準の後内圧 kPa',140,0.1]],gripTemperatureFields:[['refTemp','基準平均温度 ℃',50,0.1],['refPressure','基準平均内圧 kPa',134,0.1],['gripTempLoss','基準温度から1℃外れた場合の低下（ポイント）',tireGripDefaults.temperature,0.01],['gripPressureLoss','基準内圧から1 kPa外れた場合の低下（ポイント）',tireGripDefaults.pressure,0.01],['newTireSensitivity','新品の感度倍率（比較試算）',1,0.05]]};const $=id=>document.getElementById(id),v=id=>Number($(id).value);for(const [group,fields] of Object.entries(specs)){for(const [id,name,val,step] of fields){let l=document.createElement('label');l.textContent=name;let i=document.createElement('input');Object.assign(i,{id,type:'number',value:val,step});if(group==='tires')i.min='0';if(id==='newTireSensitivity')i.min='1';i.addEventListener('input',update);l.append(i);$(group).append(l)}}
+tireReferenceFields:[['baselineAir','基準の気温 ℃',16,0.1],['baselinePressure','基準の現地気圧 hPa（仮定）',1028,0.1],['baselineFront','基準の前ウォーマー ℃',60,0.1],['baselineRear','基準の後ウォーマー ℃',70,0.1],['baselineFrontPressure','基準の前内圧 kPa',140,0.1],['baselineRearPressure','基準の後内圧 kPa',140,0.1]],gripTemperatureFields:[['refTemp','基準平均温度 ℃',50,0.1],['refPressure','基準平均内圧 kPa',134,0.1],['gripTempLoss','基準温度から1℃外れた場合の低下（ポイント）',tireGripDefaults.temperature,0.01],['gripPressureLoss','基準内圧から1 kPa外れた場合の低下（ポイント）',tireGripDefaults.pressure,0.01],['newTireSensitivity','新品の感度倍率（比較試算）',1.25,0.05]]};const $=id=>document.getElementById(id),v=id=>Number($(id).value);for(const [group,fields] of Object.entries(specs)){for(const [id,name,val,step] of fields){let l=document.createElement('label');l.textContent=name;let i=document.createElement('input');Object.assign(i,{id,type:'number',value:val,step});if(group==='tires')i.min='0';if(id==='newTireSensitivity')i.min='1';i.addEventListener('input',update);l.append(i);$(group).append(l)}}
 const tireHeatingTimeConstant=20;
 const tireCoolingTimeConstant=15;
 function tireThermalFactors(heat=v('heat'), wait=v('wait'), hold=v('hold')) {
@@ -212,8 +213,8 @@ function tireGripLoss(c,temperature=v('refTemp'),pressure=v('refPressure'),
   const pressureDifference=Math.abs(c.avgPressure-pressure);
   return temperatureDifference*Math.max(0,temperatureLoss)+pressureDifference*Math.max(0,pressureLoss);
 }
-function estimatedGrip(c) {
-  const multiplier=$('newTires').checked?Math.max(1,v('newTireSensitivity')):1;
+function estimatedGrip(c,newTires=$('newTires').checked) {
+  const multiplier=newTires?Math.max(1,v('newTireSensitivity')):1;
   return Math.max(0.1,v('grip')-tireGripLoss(c)*multiplier);
 }
 function update(){
@@ -222,6 +223,15 @@ const inputs=readCircuitInputs(c);
 const trial=validCircuitInputs(inputs)?runCircuit(inputs):null;
 const estimate=trial?Math.max(...trial.map(sample=>sample.estimate)):null;
 updateSetupLap(trial);
+const newTireLapDelta=$('newTireLapDelta');
+newTireLapDelta.hidden=!trial||!$('newTires').checked;
+if (!newTireLapDelta.hidden) {
+  const standardGrip=estimatedGrip(c,false);
+  const standardLap=runCircuit({...inputs,grip:standardGrip}).at(-1).elapsed;
+  const delta=trial.at(-1).elapsed-standardLap;
+  newTireLapDelta.textContent='同じ条件で新品感度を適用した差 '+signedSeconds(delta)+
+    (Math.abs(delta)<.0005?'（温度・内圧の補正差が小さいと、表示上は同タイムになります）':'');
+}
 syncActualVehicleDefaults();
 updateWeatherOnlyDelta(inputs,trial);
 const useEstimate=$('autoGroundSpeed').checked;
