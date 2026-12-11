@@ -35,8 +35,8 @@
   </div>
   <a class="primary-link" data-open-tab="tireTab" href="#tireSettings">タイヤの設定へ</a>
 </section></div><div id="tireView" role="tabpanel" aria-labelledby="tireTab" hidden><section class="panel" aria-labelledby="tireSettings"><h2 id="tireSettings" tabindex="-1">タイヤ・温度・内圧</h2>
-<div class="setup-lap"><div><small>現在の設定での試算タイム</small><strong id="tireLapPreview">—</strong></div><span id="tireLapGap"></span></div><details><summary>気象からタイヤ設定候補を試算</summary><p>基準条件の設定で得られる取り外し後の推定温度・内圧を、今の気温・気圧でも再現する候補です。フロントとリアに共通の加熱時間・待ち時間を使います。</p><div id="tireReferenceFields"></div><p id="tireCandidate"></p><button id="applyTireCandidate" type="button">候補をタイヤ入力欄に反映</button><p>候補は比較用の計算値です。実車の指定条件と実測値を優先してください。</p></details><fieldset class="tire-common"><legend>前後の共通設定</legend><div id="tires"></div></fieldset>
-<p>前後別の加熱・冷却欄は空欄なら共通設定を使います。加熱前の温度が空欄なら外気温を使います。実測値を入力すると、その時点の計算値を置き換えます。</p>
+<div class="setup-lap"><div><small>現在の設定での試算タイム</small><strong id="tireLapPreview">—</strong></div><span id="tireLapGap"></span></div><details><summary>気象からタイヤ設定候補を試算</summary><p>基準条件の設定で得られる取り外し後の推定温度・内圧を、今の気温・気圧でも再現する候補です。フロントとリアに共通の加熱時間・保温時間・待ち時間を使います。</p><div id="tireReferenceFields"></div><p id="tireCandidate"></p><button id="applyTireCandidate" type="button">候補をタイヤ入力欄に反映</button><p>候補は比較用の計算値です。実車の指定条件と実測値を優先してください。</p></details><fieldset class="tire-common"><legend>前後の共通設定</legend><div id="tires"></div></fieldset>
+<p>加熱時間・保温時間・取り外し後の待ち時間は前後共通です。保温中も同じウォーマー設定温度が続くと仮定し、加熱と保温の合計を使ってタイヤ温度と内圧を試算します。</p>
 <div class="tire-columns">
   <fieldset><legend>フロント</legend><div id="frontTireDetails"></div></fieldset>
   <fieldset><legend>リア</legend><div id="rearTireDetails"></div></fieldset>
@@ -144,7 +144,7 @@
 <div id="actualHistoryView" role="tabpanel" aria-labelledby="actualHistoryTab" hidden>
   <section class="panel" aria-labelledby="actualHistoryTitle"><h2 id="actualHistoryTitle">実測走行履歴</h2>
 <form id="actualRunForm" class="history-editor">
-      <p>タイム補正に使うには、気温・現地気圧、総走行重量、前後のウォーマー温度と取り外し時内圧、共通の加熱時間・待ち時間を入力してください。</p>
+      <p>タイム補正に使うには、気温・現地気圧、総走行重量、前後のウォーマー温度と取り外し時内圧、共通の加熱時間・待ち時間を入力してください。保温した場合は保温時間も入力できます。</p>
       <div id="actualRunFields"></div>
       <button type="submit" class="primary">実測走行を保存</button>
       <span id="actualSaveStatus" role="status"></span>
@@ -167,14 +167,14 @@ function tireFields(warmer, pressure, initial) {
   ];
 }
 
-const specs={weatherFields:[['air','外気温 ℃',4,0.1],['p','現地気圧 hPa',1028,0.1],['rh','湿度 %',80,1],['wind','風速 m/s',0,0.1],['dir','風向 °',0,1]],performanceFields:[['powerSensitivity','空気密度に対する出力感度',0.3,0.05],['grip','タイヤグリップ（基準比） %',100,1]],car:[['power','出力 PS',375,1],['mass','総走行重量 kg',1300,1],['torque','最大トルク Nm',488,1],['boost','ゲージ過給圧 bar（仮定）',1.6,0.1],['speed','対地速度 km/h（空力計算用）',181.513,0.001],['cda','CdA m²（仮定）',0.75,0.01],['cla','ウイング |CL|A m²（仮定）',0.4,0.01],['headwind','向かい風成分 m/s（手動）',0,0.1]],tires:[['heat','加熱時間 分',120,0.1],['wait','取り外してから走行まで 分',6,0.1]],
+const specs={weatherFields:[['air','外気温 ℃',4,0.1],['p','現地気圧 hPa',1028,0.1],['rh','湿度 %',80,1],['wind','風速 m/s',0,0.1],['dir','風向 °',0,1]],performanceFields:[['powerSensitivity','空気密度に対する出力感度',0.3,0.05],['grip','タイヤグリップ（基準比） %',100,1]],car:[['power','出力 PS',375,1],['mass','総走行重量 kg',1300,1],['torque','最大トルク Nm',488,1],['boost','ゲージ過給圧 bar（仮定）',1.6,0.1],['speed','対地速度 km/h（空力計算用）',181.513,0.001],['cda','CdA m²（仮定）',0.75,0.01],['cla','ウイング |CL|A m²（仮定）',0.4,0.01],['headwind','向かい風成分 m/s（手動）',0,0.1]],tires:[['heat','加熱時間 分',120,0.1],['hold','保温時間 分',0,0.1],['wait','取り外してから走行まで 分',6,0.1]],
 frontTireDetails:tireFields('f','fp',60),rearTireDetails:tireFields('r','rp',70),
-tireReferenceFields:[['baselineAir','基準の気温 ℃',16,0.1],['baselinePressure','基準の現地気圧 hPa（仮定）',1028,0.1],['baselineFront','基準の前ウォーマー ℃',60,0.1],['baselineRear','基準の後ウォーマー ℃',70,0.1],['baselineFrontPressure','基準の前内圧 kPa',140,0.1],['baselineRearPressure','基準の後内圧 kPa',140,0.1]],gripTemperatureFields:[['refTemp','基準平均温度 ℃',50,0.1],['refPressure','基準平均内圧 kPa',134,0.1],['gripTempLoss','基準温度から1℃外れた場合の低下（ポイント）',tireGripDefaults.temperature,0.01],['gripPressureLoss','基準内圧から1 kPa外れた場合の低下（ポイント）',tireGripDefaults.pressure,0.01]]};const $=id=>document.getElementById(id),v=id=>Number($(id).value);for(const [group,fields] of Object.entries(specs)){for(const [id,name,val,step] of fields){let l=document.createElement('label');l.textContent=name;let i=document.createElement('input');Object.assign(i,{id,type:'number',value:val,step});i.addEventListener('input',update);l.append(i);$(group).append(l)}}
+tireReferenceFields:[['baselineAir','基準の気温 ℃',16,0.1],['baselinePressure','基準の現地気圧 hPa（仮定）',1028,0.1],['baselineFront','基準の前ウォーマー ℃',60,0.1],['baselineRear','基準の後ウォーマー ℃',70,0.1],['baselineFrontPressure','基準の前内圧 kPa',140,0.1],['baselineRearPressure','基準の後内圧 kPa',140,0.1]],gripTemperatureFields:[['refTemp','基準平均温度 ℃',50,0.1],['refPressure','基準平均内圧 kPa',134,0.1],['gripTempLoss','基準温度から1℃外れた場合の低下（ポイント）',tireGripDefaults.temperature,0.01],['gripPressureLoss','基準内圧から1 kPa外れた場合の低下（ポイント）',tireGripDefaults.pressure,0.01]]};const $=id=>document.getElementById(id),v=id=>Number($(id).value);for(const [group,fields] of Object.entries(specs)){for(const [id,name,val,step] of fields){let l=document.createElement('label');l.textContent=name;let i=document.createElement('input');Object.assign(i,{id,type:'number',value:val,step});if(group==='tires')i.min='0';i.addEventListener('input',update);l.append(i);$(group).append(l)}}
 const tireHeatingTimeConstant=20;
 const tireCoolingTimeConstant=15;
-function tireThermalFactors(heat=v('heat'), wait=v('wait')) {
+function tireThermalFactors(heat=v('heat'), wait=v('wait'), hold=v('hold')) {
   return {
-    heating:1-Math.exp(-Math.max(0,heat)/tireHeatingTimeConstant),
+    heating:1-Math.exp(-(Math.max(0,heat)+Math.max(0,hold))/tireHeatingTimeConstant),
     cooling:Math.exp(-Math.max(0,wait)/tireCoolingTimeConstant)
   };
 }
@@ -948,7 +948,12 @@ let records=[],archivedActualRuns=[];
 try {
   const saved=JSON.parse(localStorage.getItem('smgolf')||'[]');
   if(Array.isArray(saved)) {
-    const valid=saved.filter(row=>row&&typeof row==='object');
+    const valid=saved.filter(row=>row&&typeof row==='object').map(row=>{
+      if (row.archivedAt || row.hold!=null || row.runDate!=='2026-12-05T11:44' ||
+          row.actual!==61.001 || row.heat!==120 || !row.sourceNote?.includes?.('加熱90分、そのまま保温30分')) return row;
+      return {...row,heat:90,hold:30,wait:6,
+        sourceNote:row.sourceNote.replace('アプリの加熱時間欄にはウォーマーでの合計120分を入力。','')};
+    });
     records=valid.filter(row=>!row.archivedAt);
     archivedActualRuns=valid.filter(row=>row.archivedAt);
   }
@@ -1064,7 +1069,9 @@ function recordedModelInputs(row) {
   if (!calibrationKeys.every(key=>Number.isFinite(row[key]))||
       !(row.actual>0&&row.p>0&&row.mass>0&&row.air>-273.15&&row.f>-273.15&&row.r>-273.15&&
         row.fp>=0&&row.rp>=0&&row.heat>=0&&row.wait>=0)) return null;
-  const factors=tireThermalFactors(row.heat,row.wait);
+  const hold=row.hold??0;
+  if (!Number.isFinite(hold)||hold<0) return null;
+  const factors=tireThermalFactors(row.heat,row.wait,hold);
   const front=estimateTire(row.f,row.fp,row.air,row.p/10,factors);
   const rear=estimateTire(row.r,row.rp,row.air,row.p/10,factors);
   const tire={avgTemp:(front.running+rear.running)/2,avgPressure:(front.pressure+rear.pressure)/2};
@@ -1135,7 +1142,10 @@ function actualFields(form,row) {
     historyElement(section,'summary',historyGroups[group]);
     const grid=historyElement(section,'div');
     grid.className='vehicle-inputs';
-    for(const [key,label,type] of fields) add(grid,key,label,type);
+    for(const [key,label,type] of fields) {
+      const input=add(grid,key,label,type);
+      if (['heat','hold','wait'].includes(key)) input.min='0';
+    }
   }
   return inputs;
 }
@@ -1157,12 +1167,13 @@ function actualRunLabel(row) {
 function applyActualRun(row) {
   markWeatherManual();
   for(const [id] of setupFields) {
-    if(!Number.isFinite(row[id])) continue;
+    const value=id==='hold'?(row[id]??0):row[id];
+    if(!Number.isFinite(value)) continue;
     if(id==='speed') {
       $('autoGroundSpeed').checked=false;
       manualGroundSpeed=String(row.speed);
     }
-    $(id).value=row[id];
+    $(id).value=value;
   }
   $('date').value=row.date||row.runDate||$('date').value;
   $('comparisonRun').value='simulation';
