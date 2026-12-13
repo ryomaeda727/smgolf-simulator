@@ -68,8 +68,8 @@
 </section></div>
 <div id="simulationView" role="tabpanel" aria-labelledby="simulationTab" hidden><section class="panel circuit-panel" aria-labelledby="circuitTitle">
   <h2 id="circuitTitle" tabindex="-1">筑波TC2000｜走行動画ベースの比較</h2>
-  <label>基準にする実測走行 <select id="baselineYear"><option value="2026">2026年12月5日</option><option value="2025">2025年12月13日</option></select></label>
-  <label>比較する走行 <select id="comparisonRun"><option value="simulation">設定変更車（試算）</option><option value="2025">2025年12月13日（実測）</option><option value="2026">2026年12月5日（実測）</option></select></label>
+  <label>基準にする実測走行 <select id="baselineYear"><option value="2026">2026年12月5日</option><option value="2025">2025年12月13日</option><option value="2026-12-13-off">2026年12月13日 8:30（ウイングなし）</option><option value="2026-12-13-on">2026年12月13日 9:30（ウイングあり）</option></select></label>
+  <label>比較する走行 <select id="comparisonRun"><option value="simulation">設定変更車（試算）</option><option value="2025">2025年12月13日（実測）</option><option value="2026">2026年12月5日（実測）</option><option value="2026-12-13-off">2026年12月13日 8:30（ウイングなし）</option><option value="2026-12-13-on">2026年12月13日 9:30（ウイングあり）</option></select></label>
   <p id="baselineDescription"></p>
   <div id="simulationInputs">
   <p id="comparisonWeatherSummary"></p>
@@ -108,7 +108,7 @@
       <section class="race-meter reference-meter" aria-labelledby="referenceMeterTitle">
         <h4 id="referenceMeterTitle"><span>●</span> 基準車 <small id="referenceDate"></small></h4>
         <div class="dial" id="referenceDial"><div><strong id="referenceSpeed"></strong><small>km/h</small></div></div>
-        <p class="meter-peak">最高速 <strong id="referencePeak"></strong> km/h</p>
+        <p class="meter-peak"><span id="referencePeakLabel">最高速</span> <strong id="referencePeak"></strong> km/h</p>
         <p id="referencePosition" class="meter-position"></p>
         <dl id="referenceMeterSplits" class="meter-splits" aria-label="セクタータイム"></dl>
         <dl class="meter-inputs"><dt>気温</dt><dd id="referenceAir"></dd><dt>現地気圧</dt><dd id="referencePressure"></dd><dt>車重</dt><dd id="referenceMass"></dd><dt>出力</dt><dd id="referencePower"></dd><dt>グリップ</dt><dd>100%</dd></dl>
@@ -117,7 +117,7 @@
       <section class="race-meter comparison-meter" aria-labelledby="comparisonMeterTitle">
         <h4 id="comparisonMeterTitle"><span>●</span> <b id="comparisonName">設定変更車</b><small id="comparisonDate"></small></h4>
         <div class="dial" id="comparisonDial"><div><strong id="comparisonSpeed"></strong><small>km/h</small></div></div>
-        <p class="meter-peak">最高速 <strong id="comparisonPeak"></strong> km/h</p>
+        <p class="meter-peak"><span id="comparisonPeakLabel">最高速</span> <strong id="comparisonPeak"></strong> km/h</p>
         <p id="comparisonPosition" class="meter-position"></p>
         <dl id="comparisonMeterSplits" class="meter-splits" aria-label="セクタータイム"></dl>
         <dl class="meter-inputs"><dt>気温</dt><dd id="meterAir"></dd><dt>現地気圧</dt><dd id="meterPressure"></dd><dt>車重</dt><dd id="meterMass"></dd><dt id="meterPowerLabel">試算出力</dt><dd id="meterPower"></dd><dt>グリップ</dt><dd id="meterGrip"></dd></dl>
@@ -131,7 +131,7 @@
     </div>
     <p>コース形状と車の位置は、車載動画のミニマップを基にした概略です。</p>
     <h3>コース上の速度（km/h）</h3>
-    <p class="chart-key"><span>灰色の破線：基準の実測速度</span><span id="comparisonChartKey">赤い実線：入力条件での試算</span></p>
+    <p class="chart-key"><span id="referenceChartKey">灰色の破線：基準の実測速度</span><span id="comparisonChartKey">赤い実線：入力条件での試算</span></p>
     <div class="chart-stage"><canvas id="speedChart" class="circuit-chart speed-chart" role="img" aria-label="コース距離に沿った動画の速度と変更条件の試算速度"></canvas><span id="speedCursor" aria-hidden="true"></span></div>
     <h3>積み上がったタイム差（秒）</h3>
     <p>下がる区間は短縮、上がる区間はタイムロスです。</p>
@@ -148,7 +148,7 @@
     <a data-open-tab="simulationHistoryTab" href="#simulationHistory">シミュレーション走行履歴を見る</a>
     <span id="simulationSaveStatus" role="status"></span>
   </div>
-  <p>速度は車載動画の表示値です。走行位置は推定距離を使い、両年のセクター境界が重なるよう補正しています。区間タイムには記録上の実測値を使います。</p>
+  <p>12/13のウイング比較は、目印の通過時刻と既存の車載速度から得たコース上の距離を対応させて速度を推定しています。速度カーブと区間最高速は概算です。ラップ・区間タイムと「ラップ表の最高速」は実測値です。</p>
   <p id="simulationNotes">設定変更車の試算は2026年12月5日の走行モデルを使います。実測の比較基準を切り替えても、同じ設定なら試算タイムは変わりません。気温・気圧を空気抵抗と出力に、CdAを空気抵抗に、車重と出力を加速に、グリップを主に旋回・減速に反映します。出力感度とグリップは入力した仮定です。</p>
 </section>
 <section class="panel"><h2>車両・タイヤの計算結果</h2><p>温度・内圧と空力の計算結果です。タイヤの補正は入力した感度による仮定です。</p><div class="grid" id="metrics"></div></section><p>気象取得：Open-Meteo（筑波サーキット付近、概略座標36.15,139.92）。予報は路面実測ではありません。履歴は端末内に保存されます。</p></div><div id="simulationHistoryView" role="tabpanel" aria-labelledby="simulationHistoryTab" hidden>
@@ -348,7 +348,15 @@ const anchors2025 = [
 ];
 const referenceRuns = {
   '2025': {date:'2025年12月13日',shortDate:'12月13日（2025年）',air:5,mass:1350,sectorEnds:[24.813,49.708,60.672],anchors:anchors2025},
-  '2026': {date:'2026年12月5日',shortDate:'12月5日（2026年）',air:16,mass:1320,sectorEnds:[24.931,50.023,61.001],anchors:anchors2026}
+  '2026': {date:'2026年12月5日',shortDate:'12月5日（2026年）',air:16,mass:1320,sectorEnds:[24.931,50.023,61.001],anchors:anchors2026},
+  // Landmark pairs: canonical 12/5 elapsed time, visually matched 12/13 elapsed time.
+  // Official split boundaries are added independently of the edited video timer.
+  '2026-12-13-off': {date:'2026年12月13日 8:30',shortDate:'12/13 8:30 ウイングなし',
+    air:5,mass:1320,pressure:1030,peak:186.207,sectorEnds:[24.784,49.539,61.097],
+    videoLandmarks:[[6.0,6.0],[9.5,9.5],[19.5,20.0],[27.7,28.2],[38.2,38.5],[42.0,42.0],[56.0,56.5]]},
+  '2026-12-13-on': {date:'2026年12月13日 9:30',shortDate:'12/13 9:30 ウイングあり',
+    air:8,mass:1320,pressure:1030,peak:182.432,sectorEnds:[24.860,50.019,60.987],
+    videoLandmarks:[[6.0,6.0],[9.5,9.5],[19.5,20.0],[27.7,28.1],[38.2,38.7],[42.0,42.2],[56.0,56.3]]}
 };
 const trackLength=2045;
 function makeCircuitSamples(run) {
@@ -380,7 +388,25 @@ function alignReferenceSectors(run) {
   }
   return samples;
 }
-const referenceProfiles={'2025':alignReferenceSectors(referenceRuns['2025']),'2026':canonicalTrackSamples};
+function estimateVideoProfile(run) {
+  const referenceEnds=referenceRuns['2026'].sectorEnds;
+  const marks=[[0,0],...referenceEnds.map((t,i)=>[t,run.sectorEnds[i]]),...run.videoLandmarks]
+    .sort(([a],[b])=>a-b).map(([refTime,t])=>({refTime,t}));
+  const refAt=t=>interpolateSamples(marks,'t',t,(a,b,f)=>a.refTime+(b.refTime-a.refTime)*f);
+  const distanceAt=t=>interpolateSamples(canonicalTrackSamples,'t',refAt(t),
+    (a,b,f)=>a.distance+(b.distance-a.distance)*f);
+  const finish=run.sectorEnds.at(-1);
+  const times=[...new Set([...Array.from({length:Math.ceil(finish*5)},(_,i)=>i/5),...run.sectorEnds])]
+    .sort((a,b)=>a-b);
+  return times.map(t=>{
+    const from=Math.max(0,t-.35), to=Math.min(finish,t+.35);
+    const kph=Math.min(run.peak,(distanceAt(to)-distanceAt(from))*3.6/(to-from));
+    return {t,distance:distanceAt(t),kph};
+  });
+}
+const referenceProfiles=Object.fromEntries(Object.entries(referenceRuns).map(([id,run])=>[
+  id,id==='2026'?canonicalTrackSamples:run.videoLandmarks?estimateVideoProfile(run):alignReferenceSectors(run)
+]));
 const simulationBaseline={...referenceRuns['2026'],pressure:1028,power:375,powerSensitivity:.3,grip:100,cda:.75};
 let circuitBaseline,sectorEnds,circuitSamples;
 function alignComparison(other) {
@@ -398,14 +424,14 @@ function alignComparison(other) {
 }
 function chooseReferenceRun() {
   const run=referenceRuns[$('baselineYear').value];
-  circuitBaseline={...run,pressure:1028,power:375,powerSensitivity:.3,grip:100,cda:.75};
+  circuitBaseline={...run,pressure:run.pressure??1028,power:375,powerSensitivity:.3,grip:100,cda:.75};
   sectorEnds=run.sectorEnds;
   circuitSamples=referenceProfiles[$('baselineYear').value];
   const lap=sectorEnds.at(-1).toFixed(3);
-  $('baselineDescription').textContent=run.date+'の実測 '+lap+'秒、気温 '+run.air+'℃、車重 '+run.mass.toLocaleString('ja-JP')+' kg。基準の現地気圧と出力は仮定です。';
+  $('baselineDescription').textContent=run.date+'の実測 '+lap+'秒、気温 '+run.air+'℃、車重 '+run.mass.toLocaleString('ja-JP')+' kg。'+(run.videoLandmarks?'車重・出力は仮定、速度カーブは映像推定です。':'基準の現地気圧と出力は仮定です。');
   $('referenceDate').textContent=run.shortDate+' 実測';
   $('referenceAir').textContent=run.air+' ℃';
-  $('referencePressure').textContent='1,028 hPa（仮定）';
+  $('referencePressure').textContent=run.pressure?run.pressure.toLocaleString('ja-JP')+' hPa':'1,028 hPa（仮定）';
   $('referenceMass').textContent=run.mass.toLocaleString('ja-JP')+' kg';
   $('referencePower').textContent='375 PS（仮定）';
 }
@@ -840,7 +866,9 @@ function circuitResults(value, tires = calc(), trial) {
   $('comparisonName').textContent=isSimulation?'設定変更車':'比較車';
   $('comparisonDate').textContent=isSimulation?'':compareRun.shortDate+' 実測';
   $('comparisonKey').textContent=isSimulation?'● 設定変更車':'● 比較車';
-  $('comparisonChartKey').textContent=isSimulation?'赤い実線：入力条件での試算':'赤い実線：比較車の実測速度';
+  $('referenceChartKey').textContent=circuitBaseline.videoLandmarks?'灰色の破線：基準の映像推定速度':'灰色の破線：基準の実測速度';
+  $('comparisonChartKey').textContent=isSimulation?'赤い実線：入力条件での試算':
+    compareRun.videoLandmarks?'赤い実線：比較車の映像推定速度':'赤い実線：比較車の実測速度';
   $('comparisonTimeHead').textContent=isSimulation?'試算タイム':'比較車の実測タイム';
   $('circuitLapLabel').textContent=isSimulation?'比較車の一周タイム（推定）':'比較車の実測ラップ';
   $('meterPowerLabel').textContent=isSimulation?'試算出力':'出力';
@@ -864,10 +892,12 @@ function circuitResults(value, tires = calc(), trial) {
   const result=isSimulation?alignSimulation(trial??runCircuit(value)):alignComparison(referenceProfiles[runKey]);
   currentCircuitProfile=result;
   playbackTime=Math.min(playbackTime,raceFinishTime());
-  $('referencePeak').textContent=Math.max(...result.map(sample=>sample.kph)).toFixed(1);
-  $('comparisonPeak').textContent=Math.max(...result.map(sample=>sample.estimate)).toFixed(1);
+  $('referencePeakLabel').textContent=circuitBaseline.peak?'ラップ表の最高速':'最高速';
+  $('comparisonPeakLabel').textContent=compareRun?.peak?'ラップ表の最高速':'最高速';
+  $('referencePeak').textContent=circuitBaseline.peak?.toFixed(3)??Math.max(...result.map(sample=>sample.kph)).toFixed(1);
+  $('comparisonPeak').textContent=compareRun?.peak?.toFixed(3)??Math.max(...result.map(sample=>sample.estimate)).toFixed(1);
   $('meterAir').textContent=(compareRun??value).air.toLocaleString('ja-JP')+' ℃';
-  $('meterPressure').textContent=isSimulation?value.pressure.toLocaleString('ja-JP')+' hPa':'未記録';
+  $('meterPressure').textContent=isSimulation?value.pressure.toLocaleString('ja-JP')+' hPa':compareRun.pressure?compareRun.pressure.toLocaleString('ja-JP')+' hPa':'未記録';
   $('meterMass').textContent=(compareRun??value).mass.toLocaleString('ja-JP')+' kg';
   $('meterPower').textContent=isSimulation?weatherAdjustedPower(value).toFixed(1)+' PS':'未記録';
   $('meterGrip').textContent=isSimulation?value.grip.toFixed(1)+'%':'未測定';
