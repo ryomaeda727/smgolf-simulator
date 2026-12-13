@@ -68,6 +68,22 @@
 </section></div>
 <div id="simulationView" role="tabpanel" aria-labelledby="simulationTab" hidden><section class="panel circuit-panel" aria-labelledby="circuitTitle">
   <h2 id="circuitTitle" tabindex="-1">筑波TC2000｜走行動画ベースの比較</h2>
+  <section class="tire-common" aria-labelledby="wingComparison">
+    <h3 id="wingComparison" tabindex="-1">同じ条件でウイング比較</h3>
+    <p id="wingComparisonSetup"></p>
+    <table aria-label="同一条件でのウイング別試算">
+      <thead><tr><th scope="col">項目</th><th scope="col">あり</th><th scope="col">なし</th><th scope="col">あり − なし</th></tr></thead>
+      <tbody id="wingComparisonRows"></tbody>
+    </table>
+    <p id="wingComparisonNote" role="status"></p>
+    <details><summary>ウイング別のCdAを指定</summary>
+      <div class="vehicle-inputs">
+        <label>あり CdA m²<input id="wingCompareOnCda" type="number" min="0" step="any" placeholder="共通値"></label>
+        <label>なし CdA m²<input id="wingCompareOffCda" type="number" min="0" step="any" placeholder="共通値"></label>
+      </div>
+      <p>空欄は車両・空力タブのCdAを使います。ここで指定した値は、この表の試算にだけ使います。</p>
+    </details>
+  </section>
   <label>基準にする実測走行 <select id="baselineYear"><option value="2026">2026年12月5日</option><option value="2025">2025年12月13日</option><option value="2026-12-13-off">2026年12月13日 8:30（ウイングなし）</option><option value="2026-12-13-on">2026年12月13日 9:30（ウイングあり）</option></select></label>
   <label>比較する走行 <select id="comparisonRun"><option value="simulation">設定変更車（試算）</option><option value="2025">2025年12月13日（実測）</option><option value="2026">2026年12月5日（実測）</option><option value="2026-12-13-off">2026年12月13日 8:30（ウイングなし）</option><option value="2026-12-13-on">2026年12月13日 9:30（ウイングあり）</option></select></label>
   <p id="baselineDescription"></p>
@@ -241,6 +257,7 @@ const inputs=readCircuitInputs(c);
 const trial=validCircuitInputs(inputs)?runCircuit(inputs):null;
 const estimate=trial?Math.max(...trial.map(sample=>sample.estimate)):null;
 updateSetupLap(trial);
+updateWingComparison(inputs);
 updateTopComparison();
 const newTireLapDelta=$('newTireLapDelta');
 newTireLapDelta.hidden=!trial||!$('newTires').checked;
@@ -809,6 +826,37 @@ function validCircuitInputs(value) {
   return Object.values(value).every(Number.isFinite)&&value.air>-273.15&&value.pressure>0&&
     value.mass>0&&value.power>0&&value.cda>=0&&value.powerSensitivity>=0&&$('grip').valueAsNumber>0&&value.grip>0;
 }
+function updateWingComparison(inputs) {
+  const rows=$('wingComparisonRows');
+  const message=$('wingComparisonNote');
+  rows.replaceChildren();
+  const fields=['wingCompareOnCda','wingCompareOffCda'].map($);
+  const cda=fields.map(field=>field.value===''?inputs.cda:field.valueAsNumber);
+  $('wingComparisonSetup').textContent='外気温 '+inputs.air+' ℃ ／ 現地気圧 '+inputs.pressure+
+    ' hPa ／ '+inputs.mass+' kg ／ タイヤ設定は共通 ／ CdA あり '+cda[0]+'・なし '+cda[1]+' m²';
+  if (!validCircuitInputs(inputs)||fields.some(field=>field.validity.badInput)||
+      !cda.every(value=>Number.isFinite(value)&&value>=0)) {
+    message.textContent='気象・車両条件とCdAの入力値を確認してください。';
+    return;
+  }
+  const values=cda.map((drag,index)=>{
+    const profile=runCircuit({...inputs,cda:drag,wing:1-index});
+    const ends=[0,...simulationBaseline.sectorEnds.map(t=>profile.find(sample=>sample.t===t).elapsed)];
+    return [Math.max(...profile.map(sample=>sample.estimate)),...ends.slice(1).map((t,i)=>t-ends[i]),ends.at(-1)];
+  });
+  ['最高速','SEC1','SEC2','SEC3','一周'].forEach((label,index)=>{
+    const row=historyElement(rows,'tr');
+    historyElement(row,'th',label).scope='row';
+    const [on,off]=values.map(column=>column[index]);
+    const digits=index===0?1:3;
+    const unit=index===0?' km/h':' 秒';
+    for (const value of [on.toFixed(digits),off.toFixed(digits),numberWithSign(on-off,digits)]) {
+      historyElement(row,'td',value+unit);
+    }
+  });
+  message.textContent=(cda[0]===cda[1]?'同じCdAでは最高速の試算は同じです。':'最高速の試算には指定したCdAの差を使います。')+
+    ($('useCalibration').checked?' 区間と一周には、ウイング別の実測補正を含みます。':' 実測履歴による補正はオフです。');
+}
 function updateTopComparison() {
   const tires=calc(v('air'),v('p'),{f:65,r:75,fp:140,rp:140,heat:120,hold:0,wait:6});
   const inputs=readCircuitInputs(tires);
@@ -1050,7 +1098,7 @@ function setView(tabId) {
 }
 function openViewFromHash() {
   const anchors={topTitle:'topTab',weatherSetup:'weatherTab',vehicleSetup:'vehicleTab',tireSettings:'tireTab',
-    circuitTitle:'simulationTab',history:'actualHistoryTab',actualHistoryTitle:'actualHistoryTab',simulationHistory:'simulationHistoryTab'};
+    circuitTitle:'simulationTab',wingComparison:'simulationTab',history:'actualHistoryTab',actualHistoryTitle:'actualHistoryTab',simulationHistory:'simulationHistoryTab'};
   const selected=anchors[window.location.hash.slice(1)];
   if (selected) setView(selected);
 }
@@ -1550,6 +1598,7 @@ $('saveSimulationRun').addEventListener('click',saveSimulationRun);
 $('useCalibration').addEventListener('change',update);
 $('newTires').addEventListener('change',update);
 $('rearWingMode').addEventListener('change',update);
+for (const id of ['wingCompareOnCda','wingCompareOffCda']) $(id).addEventListener('input',update);
 const tabIds=Object.keys(appViews);
 for (const [index,id] of tabIds.entries()) {
   $(id).addEventListener('click',()=>setView(id));
