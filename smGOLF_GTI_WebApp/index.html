@@ -35,7 +35,7 @@
   </div>
   <a class="primary-link" data-open-tab="tireTab" href="#tireSettings">タイヤの設定へ</a>
 </section></div><div id="tireView" role="tabpanel" aria-labelledby="tireTab" hidden><section class="panel" aria-labelledby="tireSettings"><h2 id="tireSettings" tabindex="-1">タイヤ・温度・内圧</h2>
-<div class="setup-lap"><div><small>現在の設定での試算タイム</small><strong id="tireLapPreview">—</strong></div><span id="tireLapGap"></span></div><details><summary>気象からタイヤ設定候補を試算</summary><p>基準条件の設定で得られる取り外し後の推定温度・内圧を、今の気温・気圧でも再現する候補です。フロントとリアに共通の加熱時間・保温時間・待ち時間を使います。</p><div id="tireReferenceFields"></div><p id="tireCandidate"></p><button id="applyTireCandidate" type="button">候補をタイヤ入力欄に反映</button><p>候補は比較用の計算値です。実車の指定条件と実測値を優先してください。</p></details><fieldset class="tire-common"><legend>前後の共通設定</legend><div id="tires"></div></fieldset>
+<div class="setup-lap"><div><small>現在の設定での試算タイム</small><strong id="tireLapPreview">—</strong></div><span id="tireLapGap"></span></div><fieldset class="tire-common"><legend>前後の共通設定</legend><div id="tires"></div></fieldset>
 <p>加熱時間・保温時間・取り外し後の待ち時間は前後共通です。保温中も同じウォーマー設定温度が続くと仮定し、加熱と保温の合計を使ってタイヤ温度と内圧を試算します。</p>
 <div class="tire-columns">
   <fieldset><legend>フロント</legend><div id="frontTireDetails"></div></fieldset>
@@ -145,6 +145,7 @@
 </div>
 <div id="actualHistoryView" role="tabpanel" aria-labelledby="actualHistoryTab" hidden>
   <section class="panel" aria-labelledby="actualHistoryTitle"><h2 id="actualHistoryTitle">実測走行履歴</h2>
+<p>公開された実測走行は、このURLを開いた人も見られます。この端末で記録した追加・編集は端末内に保存されます。</p>
 <form id="actualRunForm" class="history-editor">
       <p>タイム補正に使うには、気温・現地気圧、総走行重量、前後のウォーマー温度と取り外し時内圧、共通の加熱時間・待ち時間を入力してください。保温した場合は保温時間も入力できます。</p>
       <div id="actualRunFields"></div>
@@ -171,7 +172,7 @@ function tireFields(warmer, pressure, initial) {
 
 const specs={weatherFields:[['air','外気温 ℃',4,0.1],['p','現地気圧 hPa',1028,0.1],['rh','湿度 %',80,1],['wind','風速 m/s',0,0.1],['dir','風向 °',0,1]],performanceFields:[['powerSensitivity','空気密度に対する出力感度',0.3,0.05],['grip','タイヤグリップ（基準比） %',100,1]],car:[['power','出力 PS',375,1],['mass','総走行重量 kg',1300,1],['torque','最大トルク Nm',488,1],['boost','ゲージ過給圧 bar（仮定）',1.6,0.1],['speed','対地速度 km/h（空力計算用）',181.513,0.001],['cda','CdA m²（仮定）',0.75,0.01],['cla','ウイング |CL|A m²（仮定）',0.4,0.01],['headwind','向かい風成分 m/s（手動）',0,0.1]],tires:[['heat','加熱時間 分',120,0.1],['hold','保温時間 分',0,0.1],['wait','取り外してから走行まで 分',6,0.1]],
 frontTireDetails:tireFields('f','fp',60),rearTireDetails:tireFields('r','rp',70),
-tireReferenceFields:[['baselineAir','基準の気温 ℃',16,0.1],['baselinePressure','基準の現地気圧 hPa（仮定）',1028,0.1],['baselineFront','基準の前ウォーマー ℃',60,0.1],['baselineRear','基準の後ウォーマー ℃',70,0.1],['baselineFrontPressure','基準の前内圧 kPa',140,0.1],['baselineRearPressure','基準の後内圧 kPa',140,0.1]],gripTemperatureFields:[['refTemp','基準平均温度 ℃',50,0.1],['refPressure','基準平均内圧 kPa',134,0.1],['gripTempLoss','基準温度から1℃外れた場合の低下（ポイント）',tireGripDefaults.temperature,0.01],['gripPressureLoss','基準内圧から1 kPa外れた場合の低下（ポイント）',tireGripDefaults.pressure,0.01],['newTireSensitivity','新品の感度倍率（比較試算）',1.25,0.05],['newTireGripBonus','新品の基礎グリップ加算（ポイント）',2.7,0.1]]};const $=id=>document.getElementById(id),v=id=>Number($(id).value);for(const [group,fields] of Object.entries(specs)){for(const [id,name,val,step] of fields){let l=document.createElement('label');l.textContent=name;let i=document.createElement('input');Object.assign(i,{id,type:'number',value:val,step});if(group==='tires')i.min='0';if(id==='newTireSensitivity')i.min='1';if(id==='newTireGripBonus')i.min='0';i.addEventListener('input',update);l.append(i);$(group).append(l)}}
+gripTemperatureFields:[['refTemp','基準平均温度 ℃',50,0.1],['refPressure','基準平均内圧 kPa',134,0.1],['gripTempLoss','基準温度から1℃外れた場合の低下（ポイント）',tireGripDefaults.temperature,0.01],['gripPressureLoss','基準内圧から1 kPa外れた場合の低下（ポイント）',tireGripDefaults.pressure,0.01],['newTireSensitivity','新品の感度倍率（比較試算）',1.25,0.05],['newTireGripBonus','新品の基礎グリップ加算（ポイント）',2.7,0.1]]};const $=id=>document.getElementById(id),v=id=>Number($(id).value);for(const [group,fields] of Object.entries(specs)){for(const [id,name,val,step] of fields){let l=document.createElement('label');l.textContent=name;let i=document.createElement('input');Object.assign(i,{id,type:'number',value:val,step});if(group==='tires')i.min='0';if(id==='newTireSensitivity')i.min='1';if(id==='newTireGripBonus')i.min='0';i.addEventListener('input',update);l.append(i);$(group).append(l)}}
 const tireHeatingTimeConstant=20;
 const tireCoolingTimeConstant=15;
 function tireThermalFactors(heat=v('heat'), wait=v('wait'), hold=v('hold')) {
@@ -253,7 +254,7 @@ $('tireState').textContent='取り外し時：前 '+c.warmF.toFixed(1)+' ℃、�
   ' ℃ ／ 待ち時間後：前 '+c.f.toFixed(1)+' ℃・'+c.fp.toFixed(1)+' kPa、後 '+c.r.toFixed(1)+' ℃・'+c.rp.toFixed(1)+' kPa';
 $('gripEffect').textContent='このタイヤ条件の試算グリップ：基準比 '+estimatedGrip(c).toFixed(1)+'%';
 
-$('metrics').innerHTML=[['空気密度',c.rho.toFixed(3)+' kg/m³'],['出力重量比',(v('mass')/v('power')).toFixed(3)+' kg/PS'],['前推定温度',c.f.toFixed(1)+' ℃'],['後推定温度',c.r.toFixed(1)+' ℃'],['前推定内圧',c.fp.toFixed(1)+' kPa'],['後推定内圧',c.rp.toFixed(1)+' kPa'],['過給圧力比',(1+v('boost')*1000/v('p')).toFixed(3)],['空気抵抗',(c.q*v('cda')).toFixed(0)+' N'],['ウイング荷重',(c.q*v('cla')/9.80665).toFixed(1)+' kgf'],['動圧',c.q.toFixed(0)+' Pa']].map(([k,x])=>`<div class="metric"><small>${k}</small><strong>${x}</strong></div>`).join('');circuitResults(inputs,c,trial);updateTireCandidate()}
+$('metrics').innerHTML=[['空気密度',c.rho.toFixed(3)+' kg/m³'],['出力重量比',(v('mass')/v('power')).toFixed(3)+' kg/PS'],['前推定温度',c.f.toFixed(1)+' ℃'],['後推定温度',c.r.toFixed(1)+' ℃'],['前推定内圧',c.fp.toFixed(1)+' kPa'],['後推定内圧',c.rp.toFixed(1)+' kPa'],['過給圧力比',(1+v('boost')*1000/v('p')).toFixed(3)],['空気抵抗',(c.q*v('cda')).toFixed(0)+' N'],['ウイング荷重',(c.q*v('cla')/9.80665).toFixed(1)+' kgf'],['動圧',c.q.toFixed(0)+' Pa']].map(([k,x])=>`<div class="metric"><small>${k}</small><strong>${x}</strong></div>`).join('');circuitResults(inputs,c,trial)}
 const weatherVariables={air:'temperature_2m',p:'surface_pressure',rh:'relative_humidity_2m',
   wind:'wind_speed_10m',dir:'wind_direction_10m'};
 let weatherRequest=0;
@@ -911,34 +912,8 @@ function resetCircuitReference() {
   setTireReference();
 }
 
-function tireCandidateValues() {
-  const ids=['air','p','baselineAir','baselinePressure','baselineFront','baselineRear','baselineFrontPressure','baselineRearPressure'];
-  const [air,pressure,baseAir,basePressure,front,rear,frontPressure,rearPressure]=ids.map(id=>$(id).valueAsNumber);
-  if (![air,pressure,baseAir,basePressure,front,rear,frontPressure,rearPressure].every(Number.isFinite) ||
-      pressure<=0 || basePressure<=0 || Math.min(air,baseAir,front,rear)<=-273.15) return null;
-  const {heating,cooling}=tireThermalFactors();
-  if (heating<=0||cooling<=0) return null;
-  const calculate=(warm,gauge)=>{
-    const baseRemoval=baseAir+(warm-baseAir)*heating;
-    const end=baseAir+(baseRemoval-baseAir)*cooling;
-    const modeledRemoval=air+(end-air)/cooling;
-    const modeledWarm=air+(modeledRemoval-air)/heating;
-    const endAbsolute=(gauge+basePressure/10)*(end+273.15)/(baseRemoval+273.15);
-    const result=(endAbsolute-basePressure/10+pressure/10)*(modeledRemoval+273.15)/(end+273.15)-pressure/10;
-    return [modeledWarm,result];
-  };
-  const [f,fp]=calculate(front,frontPressure), [r,rp]=calculate(rear,rearPressure);
-  return [f,r,fp,rp].every(Number.isFinite) && f>-273.15 && r>-273.15 && fp>=0 && rp>=0 ? {f,r,fp,rp} : null;
-}
-function updateTireCandidate() {
-  const candidate=tireCandidateValues();
-  $('applyTireCandidate').disabled=!candidate;
-  $('tireCandidate').textContent=candidate?
-    '前 '+candidate.f.toFixed(1)+' ℃ / '+candidate.fp.toFixed(1)+' kPa　後 '+candidate.r.toFixed(1)+' ℃ / '+candidate.rp.toFixed(1)+' kPa':
-    '候補を計算するには気象・タイヤの基準値と、0分より大きい加熱時間を入力してください。';
-}
 const setupFields = Object.values(specs).flat();
-const historyGroups = {weatherFields:'気象条件', car:'車両・空力', performanceFields:'出力・タイヤグリップの仮定', tires:'タイヤ共通設定', frontTireDetails:'フロントのタイヤ設定', rearTireDetails:'リアのタイヤ設定', gripTemperatureFields:'温度・内圧によるグリップ補正', tireReferenceFields:'気象に対するタイヤ設定の基準'};
+const historyGroups = {weatherFields:'気象条件', car:'車両・空力', performanceFields:'出力・タイヤグリップの仮定', tires:'タイヤ共通設定', frontTireDetails:'フロントのタイヤ設定', rearTireDetails:'リアのタイヤ設定', gripTemperatureFields:'温度・内圧によるグリップ補正'};
 const legacyTireFields=[
   ['tempRate','温度感度（秒/℃）'],['pressureRate','内圧感度（秒/kPa）'],
   ['s1','SEC1の想定短縮（秒）'],['s2','SEC2の想定短縮（秒）'],['s3','SEC3の想定短縮（秒）'],
@@ -957,6 +932,24 @@ const legacyTireFields=[
     ];
   })
 ];
+// Shared records contain only track results and setup fields approved for publication.
+const publishedActualRuns=[
+  {runDate:'2025-12-13T08:00',actual:60.672,actualSec1:24.813,actualSec2:24.895,actualSec3:10.964,
+    air:0,p:1025.7,mass:1350,speed:184.615,rearWing:'なし',cla:0,
+    f:60,r:70,fp:150,rp:150,heat:120,hold:0,wait:10,tireCondition:'4本新品',tireBrand:'ADVAN A050 A1',
+    sourceNote:'外気温は気象庁・下妻08:00、現地気圧は館野08:00。前後ウォーマー温度と加熱時間は仮置き。'},
+  {runDate:'2026-12-05T11:44',actual:61.001,actualSec1:24.931,actualSec2:25.092,actualSec3:10.978,
+    air:16,p:1014.8,mass:1320,speed:181.513,rearWing:'あり',
+    f:60,r:70,fp:140,rp:140,heat:90,hold:30,wait:6,tireCondition:'使用済み',tireBrand:'ADVAN A050 A1',
+    sourceNote:'外気温は走行資料、現地気圧は気象庁・館野11:40。'},
+  {runDate:'2026-12-13T08:30',actual:61.097,actualSec1:24.784,actualSec2:24.755,actualSec3:11.558,
+    air:5,p:1030,mass:1320,speed:186.207,rearWing:'なし',cla:0,f:65,r:75,heat:120,fp:140,rp:140,
+    sourceNote:'計測速度はベストラップの値。車重は仮置き。'},
+  {runDate:'2026-12-13T09:30',actual:60.987,actualSec1:24.860,actualSec2:25.159,actualSec3:10.968,
+    air:8,p:1030,mass:1320,speed:182.432,rearWing:'あり',f:60,r:70,heat:120,fp:130,rp:130,
+    sourceNote:'計測速度はベストラップの値。車重は仮置き。'}
+];
+const actualRunKey=row=>row.publishedRunKey??JSON.stringify([row.runDate,row.actual]);
 let records=[],archivedActualRuns=[];
 try {
   const saved=JSON.parse(localStorage.getItem('smgolf')||'[]');
@@ -971,6 +964,11 @@ try {
     archivedActualRuns=valid.filter(row=>row.archivedAt);
   }
 } catch {}
+const deviceRunKeys=new Set([...records,...archivedActualRuns].map(actualRunKey));
+records=[
+  ...publishedActualRuns.filter(row=>!deviceRunKeys.has(actualRunKey(row))).map(row=>({...row,publishedRunKey:actualRunKey(row)})),
+  ...records
+].sort((a,b)=>String(a.runDate??'').localeCompare(String(b.runDate??'')));
 
 const appViews={weatherTab:'weatherView',vehicleTab:'vehicleView',tireTab:'tireView',simulationTab:'simulationView',simulationHistoryTab:'simulationHistoryView',actualHistoryTab:'actualHistoryView'};
 let currentView='weatherTab';
@@ -1312,7 +1310,7 @@ function editHistoryEntry(entry, row, index) {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const edited=readActualFields(inputs,row);
+    const edited=readActualFields(inputs,{...row,publishedRunKey:actualRunKey(row)});
     const updated = records.map((record, position) => position === index ? edited : record);
     if(!storeActualRuns(updated)) {
       feedback.textContent = '端末に保存できませんでした。入力内容を保持しています。';
@@ -1393,13 +1391,13 @@ function show(openIndex = null, editIndex = null, status = '') {
 }
 
 function clearHistory() {
-  if (!confirm('履歴を削除しますか？')) return;
+  if (!confirm('この端末の実測履歴を初期化しますか？ 公開された実測走行は表示されます。')) return;
   try {
     localStorage.removeItem('smgolf');
   } catch {
     return alert('履歴を削除できませんでした');
   }
-  records = [];
+  records=publishedActualRuns.map(row=>({...row,publishedRunKey:actualRunKey(row)}));
   archivedActualRuns=[];
   refreshCalibration();
   update();
@@ -1463,12 +1461,6 @@ for (const id of ['baselineYear','comparisonRun']) {
 $('distanceProbe').addEventListener('input',seekTrackDistance);
 $('trackPlay').addEventListener('click',toggleTrackPlayback);
 $('trackReset').addEventListener('click',resetTrackPlayback);
-$('applyTireCandidate').addEventListener('click',()=>{
-  const candidate=tireCandidateValues();
-  if (!candidate) return;
-  for (const [id,value] of Object.entries(candidate)) $(id).value=value.toFixed(1);
-  update();
-});
 $('saveSimulationRun').addEventListener('click',saveSimulationRun);
 $('useCalibration').addEventListener('change',update);
 $('newTires').addEventListener('change',update);
