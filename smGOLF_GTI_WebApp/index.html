@@ -71,6 +71,8 @@
   <section class="tire-common" aria-labelledby="wingComparison">
     <h3 id="wingComparison" tabindex="-1">同じ条件でウイング比較</h3>
     <p id="wingComparisonSetup"></p>
+    <label class="speed-mode"><input id="wingCompareFit" type="checkbox" checked> 12/13の実測から推定したCdAを使う</label>
+    <p id="wingComparisonFit"></p>
     <table aria-label="同一条件でのウイング別試算">
       <thead><tr><th scope="col">項目</th><th scope="col">あり</th><th scope="col">なし</th><th scope="col">あり − なし</th></tr></thead>
       <tbody id="wingComparisonRows"></tbody>
@@ -81,7 +83,7 @@
         <label>あり CdA m²<input id="wingCompareOnCda" type="number" min="0" step="any" placeholder="共通値"></label>
         <label>なし CdA m²<input id="wingCompareOffCda" type="number" min="0" step="any" placeholder="共通値"></label>
       </div>
-      <p>空欄は車両・空力タブのCdAを使います。ここで指定した値は、この表の試算にだけ使います。</p>
+      <p>空欄は推定CdAを使います。推定をオフにすると、空欄には車両・空力タブのCdAを使います。手入力した値はこの表にだけ反映します。</p>
     </details>
   </section>
   <label>基準にする実測走行 <select id="baselineYear"><option value="2026">2026年12月5日</option><option value="2025">2025年12月13日</option><option value="2026-12-13-off">2026年12月13日 8:30（ウイングなし）</option><option value="2026-12-13-on">2026年12月13日 9:30（ウイングあり）</option></select></label>
@@ -461,7 +463,7 @@ function weatherAdjustedPower(inputs) {
   const base=airDensity(simulationBaseline.air,simulationBaseline.pressure);
   return inputs.power*(airDensity(inputs.air,inputs.pressure)/base)**inputs.powerSensitivity;
 }
-function runCircuit(inputs, applyCalibration=$('useCalibration').checked) {
+function runCircuit(inputs, applyCalibration=$('useCalibration').checked, correction=calibration) {
   const rho=airDensity(inputs.air,inputs.pressure);
   const referenceRho=airDensity(simulationBaseline.air,simulationBaseline.pressure);
   const powerRatio=weatherAdjustedPower(inputs)/simulationBaseline.power;
@@ -492,7 +494,7 @@ function runCircuit(inputs, applyCalibration=$('useCalibration').checked) {
     const baselineAverage=(sample.kph+previous.kph)/2;
     const modeledAverage=(estimate+result.at(-1).estimate)/2;
     while(sample.t>simulationBaseline.sectorEnds[sector]) sector++;
-    elapsed+=dt*baselineAverage/modeledAverage*(applyCalibration?(calibration.byWing[inputs.wing]??calibration.factors)[sector]:1);
+    elapsed+=dt*baselineAverage/modeledAverage*(applyCalibration?(correction.byWing[inputs.wing]??correction.factors)[sector]:1);
     result.push({...sample,estimate,delta:elapsed-sample.t,elapsed});
   }
   return result;
@@ -831,16 +833,22 @@ function updateWingComparison(inputs) {
   const message=$('wingComparisonNote');
   rows.replaceChildren();
   const fields=['wingCompareOnCda','wingCompareOffCda'].map($);
-  const cda=fields.map(field=>field.value===''?inputs.cda:field.valueAsNumber);
+  const useFit=$('wingCompareFit').checked&&wingDragFit.every(Number.isFinite);
+  const cda=fields.map((field,index)=>field.value===''?(useFit?wingDragFit[1-index]:inputs.cda):field.valueAsNumber);
+  $('wingComparisonFit').textContent=wingDragFit.every(Number.isFinite)?
+    '12/13の実効CdA推定：あり '+wingDragFit[1].toFixed(2)+' m² ／ なし '+wingDragFit[0].toFixed(2)+
+      ' m²。車重・出力・待ち時間に仮定があり、ストレートの進入速度などの違いも含みます。':
+    '計測速度からCdAを推定できませんでした。';
   $('wingComparisonSetup').textContent='外気温 '+inputs.air+' ℃ ／ 現地気圧 '+inputs.pressure+
-    ' hPa ／ '+inputs.mass+' kg ／ タイヤ設定は共通 ／ CdA あり '+cda[0]+'・なし '+cda[1]+' m²';
+    ' hPa ／ '+inputs.mass+' kg ／ タイヤ設定は共通 ／ CdA あり '+cda[0].toFixed(2)+'・なし '+cda[1].toFixed(2)+' m²';
   if (!validCircuitInputs(inputs)||fields.some(field=>field.validity.badInput)||
       !cda.every(value=>Number.isFinite(value)&&value>=0)) {
     message.textContent='気象・車両条件とCdAの入力値を確認してください。';
     return;
   }
   const values=cda.map((drag,index)=>{
-    const profile=runCircuit({...inputs,cda:drag,wing:1-index});
+    const profile=runCircuit({...inputs,cda:drag,wing:1-index},
+      $('useCalibration').checked,useFit?wingComparisonCalibration:calibration);
     const ends=[0,...simulationBaseline.sectorEnds.map(t=>profile.find(sample=>sample.t===t).elapsed)];
     return [Math.max(...profile.map(sample=>sample.estimate)),...ends.slice(1).map((t,i)=>t-ends[i]),ends.at(-1)];
   });
@@ -1213,7 +1221,24 @@ function recordedModelInputs(row) {
     grip:Math.max(.1,(row.grip>0?row.grip:simulationBaseline.grip)-loss),
     powerSensitivity:row.powerSensitivity>=0&&row.powerSensitivity!=null?row.powerSensitivity:simulationBaseline.powerSensitivity};
 }
-function refreshCalibration() {
+function fitBackStraightDrag(row) {
+  const inputs=recordedModelInputs({...row,wait:row.wait??6});
+  if (!inputs||!Number.isFinite(row.speed)) return null;
+  // The 12/13 footage places the lap's measured speed on the back straight.
+  // Use the same segment on the canonical velocity model for both fits.
+  const peak=cda=>Math.max(...runCircuit({...inputs,cda},false)
+    .filter(point=>point.t>=42&&point.t<=51.1).map(point=>point.estimate));
+  let lower=0,upper=2;
+  if (peak(lower)<row.speed||peak(upper)>row.speed) return null;
+  for (let i=0;i<24;i++) {
+    const middle=(lower+upper)/2;
+    if (peak(middle)>row.speed) lower=middle;
+    else upper=middle;
+  }
+  return (lower+upper)/2;
+}
+let wingDragFit=[null,null],wingComparisonCalibration;
+function buildCalibration(fittedDrag=null) {
   const corrections=[[],[],[]];
   const runs=new Set();
   const wingCorrections=[[[],[],[]],[[],[],[]]];
@@ -1222,7 +1247,10 @@ function refreshCalibration() {
   for (const row of records) {
     const hasKnownRun=publishedActualRuns.some(published=>actualRunKey(published)===actualRunKey(row));
     const inferredWait=hasKnownRun&&row.wait==null;
-    const inputs=recordedModelInputs(inferredWait?{...row,wait:6}:row);
+    const modelRow=inferredWait?{...row,wait:6}:row;
+    const wing=recordedWing(row.rearWing);
+    const cda=fittedDrag?.get(actualRunKey(row));
+    const inputs=recordedModelInputs(Number.isFinite(cda)?{...modelRow,cda}:modelRow);
     if (!inputs) continue;
     const signature=JSON.stringify([row.runDate,row.actual,inputs]);
     if(runs.has(signature)) continue;
@@ -1236,7 +1264,6 @@ function refreshCalibration() {
     runs.add(signature);
     if(hasSplits) sectorCount++;
     if(inferredWait) assumedWait++;
-    const wing=recordedWing(row.rearWing);
     if (wing!==undefined) byWingCount[wing]++;
     corrections.forEach((rates,index)=>{
       const modelSector=ends[index]-(ends[index-1]??0);
@@ -1256,9 +1283,21 @@ function refreshCalibration() {
   // Pull each wing group's residual toward the shared estimate when its sample is small.
   const byWing=wingCorrections.map(group=>group.map((rates,index)=>rates.length?
     Math.exp((median(rates)*rates.length+pooled[index]*3)/(rates.length+3)):factors[index]));
-  calibration={count:runs.size,sectorCount,factors,byWing,byWingCount,assumedWait};
-  $('calibrationStatus').textContent='補正に使用 '+runs.size+' 件（うちSEC1〜3あり '+sectorCount+' 件）'+
-    (assumedWait?'。'+assumedWait+' 件は走行まで6分と仮定。':'');
+  return {count:runs.size,sectorCount,factors,byWing,byWingCount,assumedWait};
+}
+function refreshCalibration() {
+  calibration=buildCalibration();
+  const fitRows=publishedActualRuns.filter(row=>row.runDate.startsWith('2026-12-13T'));
+  const fittedDrag=new Map();
+  wingDragFit=[null,null];
+  for (const row of fitRows) {
+    const cda=fitBackStraightDrag(row);
+    wingDragFit[recordedWing(row.rearWing)]=cda;
+    fittedDrag.set(actualRunKey(row),cda);
+  }
+  wingComparisonCalibration=buildCalibration(fittedDrag);
+  $('calibrationStatus').textContent='補正に使用 '+calibration.count+' 件（うちSEC1〜3あり '+calibration.sectorCount+' 件）'+
+    (calibration.assumedWait?'。'+calibration.assumedWait+' 件は走行まで6分と仮定。':'');
 }
 
 function actualFields(form,row) {
@@ -1598,7 +1637,7 @@ $('saveSimulationRun').addEventListener('click',saveSimulationRun);
 $('useCalibration').addEventListener('change',update);
 $('newTires').addEventListener('change',update);
 $('rearWingMode').addEventListener('change',update);
-for (const id of ['wingCompareOnCda','wingCompareOffCda']) $(id).addEventListener('input',update);
+for (const id of ['wingCompareOnCda','wingCompareOffCda','wingCompareFit']) $(id).addEventListener('input',update);
 const tabIds=Object.keys(appViews);
 for (const [index,id] of tabIds.entries()) {
   $(id).addEventListener('click',()=>setView(id));
